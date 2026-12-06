@@ -12,6 +12,44 @@ from torch.nn import functional as F
 from fastmri import opt_config
 
 
+def _pad8(c: int) -> int:
+    return ((c + 7) // 8) * 8
+
+
+def _conv2d_nhwc_pad8(
+    x: torch.Tensor,
+    weight: torch.Tensor,
+    ci_real: int,
+    co_real: int,
+    ci_pad: int,
+    co_pad: int,
+) -> torch.Tensor:
+    w = weight.to(x.dtype)
+    if ci_pad != ci_real or co_pad != co_real:
+        w = F.pad(
+            w.permute(0, 2, 3, 1),
+            (0, ci_pad - ci_real, 0, 0, 0, 0, 0, co_pad - co_real),
+        ).permute(0, 3, 1, 2)
+    return F.conv2d(x, w, bias=None, stride=1, padding=1)
+
+
+def _conv_transpose2d_nhwc_pad8(
+    x: torch.Tensor,
+    weight: torch.Tensor,
+    ci_real: int,
+    co_real: int,
+    ci_pad: int,
+    co_pad: int,
+) -> torch.Tensor:
+    w = weight.to(x.dtype)
+    if ci_pad != ci_real or co_pad != co_real:
+        w = F.pad(
+            w.permute(0, 2, 3, 1),
+            (0, co_pad - co_real, 0, 0, 0, 0, 0, ci_pad - ci_real),
+        ).permute(0, 3, 1, 2)
+    return F.conv_transpose2d(x, w, bias=None, stride=2)
+
+
 class Unet(nn.Module):
     """
     PyTorch implementation of a U-Net model.
@@ -112,6 +150,70 @@ class Unet(nn.Module):
 
         return output
 
+    def forward_triton_nhwc(self, image: torch.Tensor) -> torch.Tensor:
+        """NHWC + 8-channel-aligned Triton fast path.
+
+        Input: (N, pad8(in_chans), H, W) channels_last (padded channels == 0).
+        Output: (N, out_chans, H, W) channels_last.
+        """
+        from fastmri.triton_ops import (
+            nhwc_avg_pool2x2,
+            nhwc_cat_pad,
+            nhwc_conv1x1_out2,
+        )
+
+        stack = []
+        output = image
+
+        for layer in self.down_sample_layers:
+            output = layer.forward_triton_nhwc(output)
+            stack.append((output, layer.out_chans))
+            if output.shape[-2] % 2 == 0 and output.shape[-1] % 2 == 0:
+                output = nhwc_avg_pool2x2(output)
+            else:
+                output = F.avg_pool2d(output, kernel_size=2, stride=2, padding=0)
+
+        output = self.conv.forward_triton_nhwc(output)
+
+        n_up = len(self.up_conv)
+        for idx, (transpose_conv, conv) in enumerate(
+            zip(self.up_transpose_conv, self.up_conv)
+        ):
+            downsample_layer, skip_c_real = stack.pop()
+            output = transpose_conv.forward_triton_nhwc(output)
+
+            pad_r = 1 if output.shape[-1] != downsample_layer.shape[-1] else 0
+            pad_b = 1 if output.shape[-2] != downsample_layer.shape[-2] else 0
+            if pad_r or pad_b:
+                output = F.pad(output, [0, pad_r, 0, pad_b], "reflect")
+
+            up_c_real = transpose_conv.out_chans
+            co_pad = _pad8(up_c_real + skip_c_real)
+            output = nhwc_cat_pad(output, downsample_layer, up_c_real, skip_c_real, co_pad)
+
+            if idx < n_up - 1:
+                output = conv.forward_triton_nhwc(output)
+            else:
+                output = conv[0].forward_triton_nhwc(output)
+                c1x1 = conv[1]
+                if self.out_chans == 2 and c1x1.kernel_size == (1, 1) and c1x1.bias is not None:
+                    output = nhwc_conv1x1_out2(output, c1x1.weight, c1x1.bias)
+                else:
+                    output = c1x1(output[:, : conv[0].out_chans])
+
+        return output
+
+
+def _instance_norm_leaky_relu(
+    x: torch.Tensor, eps: float = 1e-5, negative_slope: float = 0.2
+) -> torch.Tensor:
+    """NHWC-preserving InstanceNorm2d (affine=False) + LeakyReLU."""
+    xf = x.float()
+    var, mean = torch.var_mean(xf, dim=(2, 3), correction=0, keepdim=True)
+    y = (xf - mean) * torch.rsqrt(var + eps)
+    y = F.leaky_relu(y, negative_slope=negative_slope)
+    return y.to(x.dtype)
+
 
 class ConvBlock(nn.Module):
     """
@@ -151,6 +253,12 @@ class ConvBlock(nn.Module):
         Returns:
             Output tensor of shape `(N, out_chans, H, W)`.
         """
+        if opt_config.opt_nhwc() and self.drop_prob == 0.0:
+            x = self.layers[0](image)
+            x = _instance_norm_leaky_relu(x, self.layers[1].eps, self.layers[2].negative_slope)
+            x = self.layers[4](x)
+            x = _instance_norm_leaky_relu(x, self.layers[5].eps, self.layers[6].negative_slope)
+            return x
         if opt_config.opt_kspace() and self.drop_prob == 0.0:
             x = self.layers[0](image)
             x = self.layers[1](x)
@@ -160,6 +268,25 @@ class ConvBlock(nn.Module):
             x = self.layers[6](x)
             return x
         return self.layers(image)
+
+
+    def forward_triton_nhwc(self, image: torch.Tensor) -> torch.Tensor:
+        from fastmri.triton_ops import nhwc_instance_norm_leaky_relu
+
+        ci_real = self.in_chans
+        co_real = self.out_chans
+        ci_pad = _pad8(ci_real)
+        co_pad = _pad8(co_real)
+
+        x = _conv2d_nhwc_pad8(image, self.layers[0].weight, ci_real, co_real, ci_pad, co_pad)
+        x = nhwc_instance_norm_leaky_relu(x, co_real, self.layers[1].eps, self.layers[2].negative_slope)
+        if self.drop_prob > 0.0:
+            x = self.layers[3](x)
+        x = _conv2d_nhwc_pad8(x, self.layers[4].weight, co_real, co_real, co_pad, co_pad)
+        x = nhwc_instance_norm_leaky_relu(x, co_real, self.layers[5].eps, self.layers[6].negative_slope)
+        if self.drop_prob > 0.0:
+            x = self.layers[7](x)
+        return x
 
 
 class TransposeConvBlock(nn.Module):
@@ -195,4 +322,17 @@ class TransposeConvBlock(nn.Module):
         Returns:
             Output tensor of shape `(N, out_chans, H*2, W*2)`.
         """
+        if opt_config.opt_nhwc():
+            x = self.layers[0](image)
+            return _instance_norm_leaky_relu(x, self.layers[1].eps, self.layers[2].negative_slope)
         return self.layers(image)
+
+    def forward_triton_nhwc(self, image: torch.Tensor) -> torch.Tensor:
+        from fastmri.triton_ops import nhwc_instance_norm_leaky_relu
+
+        ci_real = self.in_chans
+        co_real = self.out_chans
+        ci_pad = _pad8(ci_real)
+        co_pad = _pad8(co_real)
+        x = _conv_transpose2d_nhwc_pad8(image, self.layers[0].weight, ci_real, co_real, ci_pad, co_pad)
+        return nhwc_instance_norm_leaky_relu(x, co_real, self.layers[1].eps, self.layers[2].negative_slope)

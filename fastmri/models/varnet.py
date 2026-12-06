@@ -67,7 +67,7 @@ class NormUnet(nn.Module):
             num_pool_layers=num_pools,
             drop_prob=drop_prob,
         )
-        if opt_config.opt_nhwc():
+        if opt_config.opt_nhwc() or opt_config.opt_triton_in():
             self.unet.to(memory_format=torch.channels_last)
 
     def complex_to_chan_dim(self, x: torch.Tensor) -> torch.Tensor:
@@ -144,6 +144,34 @@ class NormUnet(nn.Module):
 
     def forward_complex(self, x_c: torch.Tensor) -> torch.Tensor:
         """Fast path taking complex64 (N, H, W) and returning complex64 (N, H, W)."""
+        if opt_config.opt_triton_in() and x_c.is_cuda:
+            # Native NHWC + 8-channel-aligned Triton U-Net path
+            # view_as_real: (N, H, W, 2) FP32 contiguous
+            xr = torch.view_as_real(x_c)
+            std, mean = torch.std_mean(xr, dim=(1, 2), correction=1, keepdim=True)
+            x_norm = (xr - mean) / std
+
+            _, h, w, _ = x_norm.shape
+            w_mult = ((w - 1) | 15) + 1
+            h_mult = ((h - 1) | 15) + 1
+            need_pad = (h_mult != h) or (w_mult != w)
+            if need_pad:
+                w_pad = [math.floor((w_mult - w) / 2), math.ceil((w_mult - w) / 2)]
+                h_pad = [math.floor((h_mult - h) / 2), math.ceil((h_mult - h) / 2)]
+                x_norm = F.pad(x_norm, (0, 0, w_pad[0], w_pad[1], h_pad[0], h_pad[1]))
+
+            act_dtype = torch.bfloat16 if opt_config.opt_bf16() else x_norm.dtype
+            # Pad channel dim 2 -> 8 in NHWC (last dim) and permute to channels_last (N, 8, H, W)
+            x_in = F.pad(x_norm.to(act_dtype), (0, 6)).permute(0, 3, 1, 2)
+            x_out = self.unet.forward_triton_nhwc(x_in)
+            x_out = x_out.permute(0, 2, 3, 1).float()
+
+            if need_pad:
+                x_out = x_out[:, h_pad[0] : h_mult - h_pad[1], w_pad[0] : w_mult - w_pad[1], :]
+
+            x_out = (x_out * std + mean).contiguous()
+            return torch.view_as_complex(x_out)
+
         # view_as_real: (N, H, W, 2) -> permute to (N, 2, H, W) which is already channels_last!
         use_nhwc = opt_config.opt_nhwc()
         if use_nhwc:
@@ -339,6 +367,9 @@ class VarNet(nn.Module):
         self.cascades = nn.ModuleList(
             [VarNetBlock(NormUnet(chans, pools)) for _ in range(num_cascades)]
         )
+        self._compiled_core = None
+        self._compiled_mode = None
+        self._graph_cache = {}
 
     def forward(
         self,
@@ -361,6 +392,54 @@ class VarNet(nn.Module):
 
         return fastmri.rss(fastmri.complex_abs(fastmri.ifft2c(kspace_pred)), dim=1)
 
+    def _build_center_mask_u(
+        self,
+        mask: torch.Tensor,
+        num_low_frequencies: Optional[int],
+        dtype: torch.dtype,
+    ) -> Optional[torch.Tensor]:
+        if not self.sens_net.mask_center:
+            return None
+        b, _, _, w, _ = mask.shape
+        cols = torch.arange(w, device=mask.device).view(1, 1, 1, w)
+        if num_low_frequencies is None or num_low_frequencies == 0:
+            pad, num_low_freqs = self.sens_net.get_pad_and_num_low_freqs(mask, num_low_frequencies)
+            center_mask = (cols >= pad.view(b, 1, 1, 1)) & (cols < (pad + num_low_freqs).view(b, 1, 1, 1))
+        else:
+            nlf = int(num_low_frequencies)
+            pad_i = (w - nlf + 1) // 2
+            center_mask = (cols >= pad_i) & (cols < pad_i + nlf)
+        return torch.fft.ifftshift(center_mask, dim=-1).to(dtype)
+
+    def _forward_opt_core(
+        self,
+        masked_kspace: torch.Tensor,
+        mask_u: torch.Tensor,
+        center_mask_u: Optional[torch.Tensor],
+        sign: torch.Tensor,
+    ) -> torch.Tensor:
+        ref_kspace_t = torch.fft.ifftshift(
+            torch.view_as_complex(masked_kspace.contiguous()), dim=(-2, -1)
+        ) * sign
+
+        # Sensitivity estimation in T-space
+        b, c, h, w = ref_kspace_t.shape
+        sens_kspace_t = ref_kspace_t * center_mask_u if center_mask_u is not None else ref_kspace_t
+        images_c = torch.fft.ifftn(sens_kspace_t, dim=(-2, -1), norm="ortho").reshape(b * c, h, w)
+        sens_c = self.sens_net.norm_unet.forward_complex(images_c).view(b, c, h, w)
+        rss = (sens_c.real.square() + sens_c.imag.square()).sum(dim=1, keepdim=True).sqrt()
+        sens_maps_c = sens_c / rss
+        sens_maps_conj_c = sens_maps_c.conj()
+
+        kspace_pred_t = ref_kspace_t
+        for cascade in self.cascades:
+            kspace_pred_t = cascade.forward_tspace(
+                kspace_pred_t, ref_kspace_t, mask_u, sens_maps_c, sens_maps_conj_c
+            )
+
+        final_img = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm="ortho")
+        return (final_img.real.square() + final_img.imag.square()).sum(dim=1).sqrt()
+
     def _forward_opt(
         self,
         masked_kspace: torch.Tensor,
@@ -369,22 +448,72 @@ class VarNet(nn.Module):
     ) -> torch.Tensor:
         h, w = masked_kspace.shape[-3], masked_kspace.shape[-2]
         sign = _get_checkerboard_sign(h, w, masked_kspace.device, masked_kspace.dtype)
-        ref_kspace_t = torch.fft.ifftshift(
-            torch.view_as_complex(masked_kspace.contiguous()), dim=(-2, -1)
-        ) * sign
         mask_u = torch.fft.ifftshift(mask.squeeze(-1), dim=-1).to(masked_kspace.dtype)
+        center_mask_u = self._build_center_mask_u(mask, num_low_frequencies, masked_kspace.dtype)
 
-        sens_maps_c = self.sens_net.forward_tspace(ref_kspace_t, mask, num_low_frequencies)
-        sens_maps_conj_c = sens_maps_c.conj()
-        kspace_pred_t = ref_kspace_t
+        compile_mode = opt_config.opt_compile()
+        use_cg = opt_config.opt_cudagraph()
+        if (compile_mode or use_cg) and masked_kspace.is_cuda:
+            # Avoid poisoning compile/cudagraph when a TorchDispatchMode (e.g., dtype tracer) is active
+            in_dispatch = False
+            try:
+                from torch.utils._python_dispatch import _get_current_dispatch_mode
+                in_dispatch = _get_current_dispatch_mode() is not None
+            except Exception:
+                pass
+            if not in_dispatch:
+                if use_cg and torch.is_grad_enabled() and not masked_kspace.requires_grad:
+                    key = (
+                        tuple(masked_kspace.shape),
+                        masked_kspace.dtype,
+                        tuple(mask_u.shape),
+                        None if center_mask_u is None else tuple(center_mask_u.shape),
+                        self.training,
+                    )
+                    graphed_core = self._graph_cache.get(key)
+                    if graphed_core is None and center_mask_u is not None:
+                        class _CoreWrapper(nn.Module):
+                            def __init__(self, sens_net, cascades):
+                                super().__init__()
+                                self.sens_net = sens_net
+                                self.cascades = cascades
 
-        for cascade in self.cascades:
-            kspace_pred_t = cascade.forward_tspace(
-                kspace_pred_t, ref_kspace_t, mask_u, sens_maps_c, sens_maps_conj_c
-            )
+                            def forward(self, mk, mu, cmu, sg):
+                                return VarNet._forward_opt_core(self, mk, mu, cmu, sg)
 
-        final_img = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm="ortho")
-        return (final_img.real.square() + final_img.imag.square()).sum(dim=1).sqrt()
+                        wrapper = _CoreWrapper(self.sens_net, self.cascades)
+                        sample_args = (
+                            masked_kspace.detach().clone(),
+                            mask_u.detach().clone(),
+                            center_mask_u.detach().clone(),
+                            sign.detach().clone(),
+                        )
+                        graphed_core = torch.cuda.make_graphed_callables(
+                            wrapper, sample_args, num_warmup_iters=3
+                        )
+                        self._graph_cache[key] = graphed_core
+                    if graphed_core is not None:
+                        return graphed_core(masked_kspace, mask_u, center_mask_u, sign)
+                elif compile_mode:
+                    if self._compiled_core is None or self._compiled_mode != compile_mode:
+                        if compile_mode == "reduce-overhead":
+                            self._compiled_core = torch.compile(
+                                self._forward_opt_core, mode="reduce-overhead"
+                            )
+                        elif compile_mode == "max-autotune-no-cudagraphs":
+                            self._compiled_core = torch.compile(
+                                self._forward_opt_core, mode="max-autotune-no-cudagraphs"
+                            )
+                        else:
+                            self._compiled_core = torch.compile(
+                                self._forward_opt_core, mode="default"
+                            )
+                        self._compiled_mode = compile_mode
+                    if compile_mode == "reduce-overhead":
+                        torch.compiler.cudagraph_mark_step_begin()
+                    return self._compiled_core(masked_kspace, mask_u, center_mask_u, sign)
+
+        return self._forward_opt_core(masked_kspace, mask_u, center_mask_u, sign)
 
 
 class VarNetBlock(nn.Module):

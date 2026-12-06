@@ -33,8 +33,13 @@ def opt_compile() -> str:
 
 
 def opt_triton_in() -> bool:
-    """Round 4: Custom Triton fused InstanceNorm2d + LeakyReLU."""
+    """Round 3: Custom Triton NHWC + 8-channel-aligned U-Net ops."""
     return _env_flag("FASTMRI_OPT_TRITON_IN")
+
+
+def opt_cudagraph() -> bool:
+    """Round 3: CUDA graph capture (make_graphed_callables) for VarNet core."""
+    return _env_flag("FASTMRI_OPT_CUDAGRAPH")
 
 
 def opt_triton_kspace() -> bool:
