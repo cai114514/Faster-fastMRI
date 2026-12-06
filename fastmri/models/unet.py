@@ -9,6 +9,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from fastmri import opt_config
+
 
 class Unet(nn.Module):
     """
@@ -91,13 +93,19 @@ class Unet(nn.Module):
             output = transpose_conv(output)
 
             # reflect pad on the right/botton if needed to handle odd input dimensions
-            padding = [0, 0, 0, 0]
-            if output.shape[-1] != downsample_layer.shape[-1]:
-                padding[1] = 1  # padding right
-            if output.shape[-2] != downsample_layer.shape[-2]:
-                padding[3] = 1  # padding bottom
-            if torch.sum(torch.tensor(padding)) != 0:
-                output = F.pad(output, padding, "reflect")
+            if opt_config.opt_kspace():
+                pad_r = 1 if output.shape[-1] != downsample_layer.shape[-1] else 0
+                pad_b = 1 if output.shape[-2] != downsample_layer.shape[-2] else 0
+                if pad_r or pad_b:
+                    output = F.pad(output, [0, pad_r, 0, pad_b], "reflect")
+            else:
+                padding = [0, 0, 0, 0]
+                if output.shape[-1] != downsample_layer.shape[-1]:
+                    padding[1] = 1  # padding right
+                if output.shape[-2] != downsample_layer.shape[-2]:
+                    padding[3] = 1  # padding bottom
+                if torch.sum(torch.tensor(padding)) != 0:
+                    output = F.pad(output, padding, "reflect")
 
             output = torch.cat([output, downsample_layer], dim=1)
             output = conv(output)
@@ -143,6 +151,14 @@ class ConvBlock(nn.Module):
         Returns:
             Output tensor of shape `(N, out_chans, H, W)`.
         """
+        if opt_config.opt_kspace() and self.drop_prob == 0.0:
+            x = self.layers[0](image)
+            x = self.layers[1](x)
+            x = self.layers[2](x)
+            x = self.layers[4](x)
+            x = self.layers[5](x)
+            x = self.layers[6](x)
+            return x
         return self.layers(image)
 
 

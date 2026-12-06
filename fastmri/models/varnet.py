@@ -13,9 +13,24 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 import fastmri
+from fastmri import opt_config
 from fastmri.data import transforms
 
 from .unet import Unet
+
+
+_SIGN_CACHE = {}
+
+
+def _get_checkerboard_sign(h: int, w: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+    key = (h, w, device, dtype)
+    sign = _SIGN_CACHE.get(key)
+    if sign is None:
+        sh = torch.where((torch.arange(h, device=device) & 1) == 0, 1.0, -1.0).to(dtype).view(1, 1, h, 1)
+        sw = torch.where((torch.arange(w, device=device) & 1) == 0, 1.0, -1.0).to(dtype).view(1, 1, 1, w)
+        sign = (sh * sw).contiguous()
+        _SIGN_CACHE[key] = sign
+    return sign
 
 
 class NormUnet(nn.Module):
@@ -125,6 +140,30 @@ class NormUnet(nn.Module):
 
         return x
 
+    def forward_complex(self, x_c: torch.Tensor) -> torch.Tensor:
+        """Fast path taking complex64 (N, H, W) and returning complex64 (N, H, W)."""
+        # view_as_real: (N, H, W, 2) -> permute to (N, 2, H, W)
+        x = torch.view_as_real(x_c).permute(0, 3, 1, 2).contiguous()
+        std, mean = torch.std_mean(x, dim=(2, 3), correction=1, keepdim=True)
+        x = (x - mean) / std
+
+        _, _, h, w = x.shape
+        w_mult = ((w - 1) | 15) + 1
+        h_mult = ((h - 1) | 15) + 1
+        need_pad = (h_mult != h) or (w_mult != w)
+        if need_pad:
+            w_pad = [math.floor((w_mult - w) / 2), math.ceil((w_mult - w) / 2)]
+            h_pad = [math.floor((h_mult - h) / 2), math.ceil((h_mult - h) / 2)]
+            x = F.pad(x, w_pad + h_pad)
+
+        x = self.unet(x)
+
+        if need_pad:
+            x = x[..., h_pad[0] : h_mult - h_pad[1], w_pad[0] : w_mult - w_pad[1]]
+
+        x = x * std + mean
+        return torch.view_as_complex(x.permute(0, 2, 3, 1).contiguous())
+
 
 class SensitivityModel(nn.Module):
     """
@@ -222,6 +261,31 @@ class SensitivityModel(nn.Module):
             self.batch_chans_to_chan_dim(self.norm_unet(images), batches)
         )
 
+    def forward_tspace(
+        self,
+        kspace_t: torch.Tensor,
+        mask: torch.Tensor,
+        num_low_frequencies: Optional[int] = None,
+    ) -> torch.Tensor:
+        """T-space fast path: takes complex64 kspace_t (B, C, H, W), returns complex64 sens_maps (B, C, H, W)."""
+        b, c, h, w = kspace_t.shape
+        if self.mask_center:
+            cols = torch.arange(w, device=kspace_t.device).view(1, 1, 1, w)
+            if num_low_frequencies is None or num_low_frequencies == 0:
+                pad, num_low_freqs = self.get_pad_and_num_low_freqs(mask, num_low_frequencies)
+                center_mask = (cols >= pad.view(b, 1, 1, 1)) & (cols < (pad + num_low_freqs).view(b, 1, 1, 1))
+            else:
+                nlf = int(num_low_frequencies)
+                pad_i = (w - nlf + 1) // 2
+                center_mask = (cols >= pad_i) & (cols < pad_i + nlf)
+            center_mask_u = torch.fft.ifftshift(center_mask, dim=-1).to(kspace_t.real.dtype)
+            kspace_t = kspace_t * center_mask_u
+
+        images_c = torch.fft.ifftn(kspace_t, dim=(-2, -1), norm="ortho").reshape(b * c, h, w)
+        sens_c = self.norm_unet.forward_complex(images_c).view(b, c, h, w)
+        rss = (sens_c.real.square() + sens_c.imag.square()).sum(dim=1, keepdim=True).sqrt()
+        return sens_c / rss
+
 
 class VarNet(nn.Module):
     """
@@ -270,6 +334,13 @@ class VarNet(nn.Module):
         mask: torch.Tensor,
         num_low_frequencies: Optional[int] = None,
     ) -> torch.Tensor:
+        if (
+            opt_config.opt_kspace()
+            and masked_kspace.shape[-3] % 2 == 0
+            and masked_kspace.shape[-2] % 2 == 0
+        ):
+            return self._forward_opt(masked_kspace, mask, num_low_frequencies)
+
         sens_maps = self.sens_net(masked_kspace, mask, num_low_frequencies)
         kspace_pred = masked_kspace.clone()
 
@@ -277,6 +348,31 @@ class VarNet(nn.Module):
             kspace_pred = cascade(kspace_pred, masked_kspace, mask, sens_maps)
 
         return fastmri.rss(fastmri.complex_abs(fastmri.ifft2c(kspace_pred)), dim=1)
+
+    def _forward_opt(
+        self,
+        masked_kspace: torch.Tensor,
+        mask: torch.Tensor,
+        num_low_frequencies: Optional[int] = None,
+    ) -> torch.Tensor:
+        h, w = masked_kspace.shape[-3], masked_kspace.shape[-2]
+        sign = _get_checkerboard_sign(h, w, masked_kspace.device, masked_kspace.dtype)
+        ref_kspace_t = torch.fft.ifftshift(
+            torch.view_as_complex(masked_kspace.contiguous()), dim=(-2, -1)
+        ) * sign
+        mask_u = torch.fft.ifftshift(mask.squeeze(-1), dim=-1).to(masked_kspace.dtype)
+
+        sens_maps_c = self.sens_net.forward_tspace(ref_kspace_t, mask, num_low_frequencies)
+        sens_maps_conj_c = sens_maps_c.conj()
+        kspace_pred_t = ref_kspace_t
+
+        for cascade in self.cascades:
+            kspace_pred_t = cascade.forward_tspace(
+                kspace_pred_t, ref_kspace_t, mask_u, sens_maps_c, sens_maps_conj_c
+            )
+
+        final_img = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm="ortho")
+        return (final_img.real.square() + final_img.imag.square()).sum(dim=1).sqrt()
 
 
 class VarNetBlock(nn.Module):
@@ -321,3 +417,18 @@ class VarNetBlock(nn.Module):
         )
 
         return current_kspace - soft_dc - model_term
+
+    def forward_tspace(
+        self,
+        current_kspace_t: torch.Tensor,
+        ref_kspace_t: torch.Tensor,
+        mask_u: torch.Tensor,
+        sens_maps_c: torch.Tensor,
+        sens_maps_conj_c: torch.Tensor,
+    ) -> torch.Tensor:
+        soft_dc = (current_kspace_t - ref_kspace_t) * (mask_u * self.dc_weight)
+        img = torch.fft.ifftn(current_kspace_t, dim=(-2, -1), norm="ortho")
+        reduced = (img * sens_maps_conj_c).sum(dim=1)
+        u_out = self.model.forward_complex(reduced)
+        model_term = torch.fft.fftn(u_out.unsqueeze(1) * sens_maps_c, dim=(-2, -1), norm="ortho")
+        return current_kspace_t - soft_dc - model_term

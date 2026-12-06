@@ -1,0 +1,52 @@
+"""Environment-controlled optimization switches for fastMRI E2E-VarNet.
+
+All switches default to OFF ("0") so running without a config file matches
+the unmodified upstream baseline identically.
+"""
+
+import os
+
+
+def _env_flag(name: str) -> bool:
+    return os.environ.get(name, "0").strip().lower() in ("1", "true", "yes", "on")
+
+
+def opt_kspace() -> bool:
+    """Round 1: T-space unshifted FFTs, native complex ops, sync/pad cleanup."""
+    return _env_flag("FASTMRI_OPT_KSPACE")
+
+
+def opt_bf16() -> bool:
+    """Round 2: BF16 autocast inside U-Net (master weights & optimizer stay FP32)."""
+    return _env_flag("FASTMRI_OPT_BF16")
+
+
+def opt_nhwc() -> bool:
+    """Round 2: channels_last (NHWC) memory format inside U-Net."""
+    return _env_flag("FASTMRI_OPT_NHWC")
+
+
+def opt_compile() -> str:
+    """Round 3: torch.compile mode ('0'/'' = off, else mode/strategy string)."""
+    val = os.environ.get("FASTMRI_OPT_COMPILE", "0").strip()
+    return "" if val in ("0", "", "false", "no", "off") else val
+
+
+def opt_triton_in() -> bool:
+    """Round 4: Custom Triton fused InstanceNorm2d + LeakyReLU."""
+    return _env_flag("FASTMRI_OPT_TRITON_IN")
+
+
+def opt_triton_kspace() -> bool:
+    """Round 4: Custom Triton fused k-space / sensitivity / norm ops."""
+    return _env_flag("FASTMRI_OPT_TRITON_KSPACE")
+
+
+def opt_triton_ssim() -> bool:
+    """Round 4: Custom Triton fused SSIMLoss."""
+    return _env_flag("FASTMRI_OPT_TRITON_SSIM")
+
+
+def opt_zero_copy_transform() -> bool:
+    """Optional: zero-copy complex64 -> float32 view in to_tensor."""
+    return _env_flag("FASTMRI_OPT_ZEROCOPY_DATA")
