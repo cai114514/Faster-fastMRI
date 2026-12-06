@@ -1,0 +1,89 @@
+{
+ "status": "PASS",
+ "thresholds_sha256": "6de3a77215624193c0645fc7a94a4c5da08373bd1852435687e928d751691cf1",
+ "errors": [],
+ "exact_failures": [],
+ "violations": [],
+ "arbitration": [],
+ "unresolved": [],
+ "excluded": {},
+ "dtype_changes": [],
+ "precision_mode_changes": [],
+ "checked": 3242,
+ "bitwise_identical": 709,
+ "closest": [
+  {
+   "ratio": 0.352769771839259,
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.1.dc_weight",
+   "rel_err": 0.004054672846554365,
+   "gate": 0.011493821665655338
+  },
+  {
+   "ratio": 0.3333333333333333,
+   "where": "train_2step r0 s1",
+   "tensor": "delta/adam#1/network.cascades.9.dc_weight",
+   "rel_err": 0.00020112630732099757,
+   "gate": 0.0006033789219629927
+  },
+  {
+   "ratio": 0.3198092722679066,
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.3.dc_weight/exp_avg_sq",
+   "rel_err": 0.005286929112710137,
+   "gate": 0.016531506654632693
+  },
+  {
+   "ratio": 0.29080154709443135,
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.0.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.0007112713160968784,
+   "gate": 0.0024458993537125467
+  },
+  {
+   "ratio": 0.25154867165694506,
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.3.dc_weight/exp_avg",
+   "rel_err": 0.0053790656907025365,
+   "gate": 0.021383796842458995
+  },
+  {
+   "ratio": 0.24917495883594212,
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.1.dc_weight/exp_avg_sq",
+   "rel_err": 0.005738961175306325,
+   "gate": 0.023031853610478097
+  },
+  {
+   "ratio": 0.23539455887086258,
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.dc_weight/exp_avg_sq",
+   "rel_err": 0.0003985695681152566,
+   "gate": 0.0016931978803040718
+  },
+  {
+   "ratio": 0.23363095238095236,
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.dc_weight/exp_avg",
+   "rel_err": 0.00024063166460402532,
+   "gate": 0.0010299648319357009
+  },
+  {
+   "ratio": 0.2215297613895381,
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.3.dc_weight",
+   "rel_err": 0.016355417407165753,
+   "gate": 0.07382943630046337
+  },
+  {
+   "ratio": 0.2214769879070138,
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.1.dc_weight/exp_avg",
+   "rel_err": 0.0025456170020497207,
+   "gate": 0.011493821665655338
+  }
+ ],
+ "traced_only_cases": [],
+ "bitwise_trusted": true,
+ "measured_tier": "N1"
+}

@@ -1,0 +1,108 @@
+{
+ "status": "UNAVAILABLE",
+ "final": false,
+ "n1": false,
+ "quick": false,
+ "skip_timing": false,
+ "tree": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri_formulation/accept_trees/unmodified",
+ "config": null,
+ "environment": {},
+ "correctness": {
+  "passed": null,
+  "stage": "benefit",
+  "verdict": "no_benefit",
+  "note": "not faster than reference: rejected without precision evaluation"
+ },
+ "performance": {
+  "mode": "vs_frozen",
+  "reference_s_per_iteration": 0.446278,
+  "candidate_s_per_iteration": 0.445736,
+  "reference_spread": 0.0029,
+  "frozen_reference_s_per_iteration": 0.446278,
+  "runs": {
+   "cand": {
+    "status": "ok",
+    "mode": "time",
+    "window_s": [
+     8.918552,
+     8.910893
+    ],
+    "dl_wait_s": [
+     0.006611,
+     0.006266
+    ],
+    "total_s": 17.829445,
+    "iterations_timed": 40,
+    "s_per_iteration": 0.445736,
+    "iter_s": [],
+    "dynamo_frames_before": 0,
+    "dynamo_frames_after": 0,
+    "recompiled_in_window": false,
+    "peak_memory_allocated_gib": 18.46,
+    "peak_memory_reserved_gib": 19.129,
+    "startup_to_first_iteration_s": 3.2,
+    "process_wall_s": 25.05,
+    "fingerprint": {
+     "dataset_name": "MRIData-Stanford-Knee-3D-FSE",
+     "model_variant": "E2E-VarNet-12",
+     "num_cascades": 12,
+     "chans": 18,
+     "sens_chans": 8,
+     "batch_size": 8,
+     "warmup": 10,
+     "window": 20,
+     "repeats": 2,
+     "mode": "time",
+     "gpu_name": "NVIDIA A800-SXM4-80GB",
+     "gpu_uuid": "6821a2b0-b447-c317-e803-8bfe85df709c",
+     "torch": "2.8.0+cu128",
+     "cuda": "12.8",
+     "cudnn": 91002,
+     "python": "3.11.18",
+     "math_mode": {
+      "matmul.allow_tf32": false,
+      "cudnn.allow_tf32": true,
+      "float32_matmul_precision": "highest",
+      "cudnn.deterministic": false,
+      "cudnn.benchmark": false,
+      "deterministic_algorithms": false
+     },
+     "candidate_environment": {}
+    },
+    "window_ratio": 1.0009,
+    "window_ratio_vs_frozen": 0.0014
+   }
+  },
+  "notes": [],
+  "benefit": {
+   "speedup": 1.0012,
+   "speedup_bar": 1.02,
+   "peak_memory_allocated_gib": 18.46,
+   "reference_peak_memory_allocated_gib": 18.46,
+   "passed": false
+  },
+  "measured_speedup": 1.0012
+ },
+ "source_digest": "49e02e93768ae6f617a98dbbde96dbdc76a13c98d1ec514faa1842212a3c9953",
+ "inputs": [
+  {
+   "phase": "start",
+   "ok": true,
+   "checked": 5,
+   "mismatches": []
+  },
+  {
+   "phase": "end",
+   "ok": true,
+   "checked": 5,
+   "mismatches": []
+  }
+ ],
+ "cost": {
+  "gpu_seconds": 27.27,
+  "gpu_hours": 0.0076,
+  "gpu_runs": 1
+ },
+ "evaluator_sha256": "776ea7ca0e6bbfacf91db5d26a34dd33a419de33d122205e30ea1434af636728",
+ "finished": "2026-12-06T03:00:26"
+}

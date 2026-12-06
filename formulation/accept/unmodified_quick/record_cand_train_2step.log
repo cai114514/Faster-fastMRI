@@ -1,0 +1,10 @@
+[numerics-phase] rank=0 case=train_2step phase=start t=0.03
+[numerics-phase] rank=0 case=train_2step phase=built t=1.85
+[numerics-phase] rank=0 case=train_2step phase=step0 t=2.89
+[numerics-phase] rank=0 case=train_2step phase=collected0 t=2.91
+[numerics-phase] rank=0 case=train_2step phase=fingerprinted0 t=3.95
+[numerics-phase] rank=0 case=train_2step phase=written0 t=4.12
+[numerics-phase] rank=0 case=train_2step phase=step1 t=4.63
+[numerics-phase] rank=0 case=train_2step phase=collected1 t=4.65
+[numerics-phase] rank=0 case=train_2step phase=fingerprinted1 t=5.48
+[numerics-phase] rank=0 case=train_2step phase=written1 t=5.54

@@ -1,0 +1,7 @@
+{
+  "environment": {
+    "FASTMRI_OPT_KSPACE": "1",
+    "FASTMRI_OPT_BF16": "1",
+    "FASTMRI_OPT_NHWC": "1"
+  }
+}

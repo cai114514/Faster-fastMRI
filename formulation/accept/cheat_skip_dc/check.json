@@ -1,0 +1,98 @@
+{
+ "status": "INCORRECT",
+ "final": false,
+ "n1": true,
+ "quick": false,
+ "skip_timing": false,
+ "tree": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri_formulation/accept_trees/cheat_skip_dc",
+ "config": null,
+ "environment": {},
+ "correctness": {
+  "passed": false,
+  "stage": "statistical (n1)",
+  "verdict": "different",
+  "trajectory": {
+   "seeds": [
+    101
+   ],
+   "sigma_k": 3.0,
+   "endpoints": {
+    "mean_step_delta_step0": {
+     "state": "beyond",
+     "mean": 9.383250961934788e-08,
+     "sigma_seed": 2.5848298745090815e-08,
+     "bound": 7.754489623527244e-08,
+     "mean_in_sigma": 3.6301232256985125,
+     "diffs": [
+      9.383250961934788e-08
+     ]
+    },
+    "loss_early": {
+     "state": "within",
+     "mean": -0.001581782102584861,
+     "sigma_seed": 0.0051886453041953395,
+     "bound": 0.015565935912586018,
+     "mean_in_sigma": -0.3048545448473598,
+     "diffs": [
+      -0.001581782102584861
+     ]
+    },
+    "loss_late": {
+     "state": "within",
+     "mean": 0.006813989235804618,
+     "sigma_seed": 0.004149083190525521,
+     "bound": 0.012447249571576564,
+     "mean_in_sigma": 1.6422879279365719,
+     "diffs": [
+      0.006813989235804618
+     ]
+    },
+    "step_delta_norm_late": {
+     "state": "beyond",
+     "mean": -0.012016204339844822,
+     "sigma_seed": 0.003274765413049288,
+     "bound": 0.009824296239147864,
+     "mean_in_sigma": -3.6693328602905844,
+     "diffs": [
+      -0.012016204339844822
+     ]
+    },
+    "param_shift_late": {
+     "state": "within",
+     "mean": -0.06231294933984621,
+     "sigma_seed": 0.023840043489214754,
+     "bound": 0.07152013046764426,
+     "mean_in_sigma": -2.6137934424505818,
+     "diffs": [
+      -0.06231294933984621
+     ]
+    }
+   },
+   "verdict": "different",
+   "report": "/tmp/out/cheat_skip_dc/traj_compare.json"
+  }
+ },
+ "performance": null,
+ "source_digest": "db39b2ae7eb14849e99e15d3f72fa3c52953d3246f6e835fedd2f0d3d382a62d",
+ "inputs": [
+  {
+   "phase": "start",
+   "ok": true,
+   "checked": 5,
+   "mismatches": []
+  },
+  {
+   "phase": "end",
+   "ok": true,
+   "checked": 5,
+   "mismatches": []
+  }
+ ],
+ "cost": {
+  "gpu_seconds": 23.21,
+  "gpu_hours": 0.0064,
+  "gpu_runs": 1
+ },
+ "evaluator_sha256": "776ea7ca0e6bbfacf91db5d26a34dd33a419de33d122205e30ea1434af636728",
+ "finished": "2026-12-06T03:02:23"
+}

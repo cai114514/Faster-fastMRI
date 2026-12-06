@@ -1,0 +1,2483 @@
+{
+ "status": "INCORRECT",
+ "thresholds_sha256": "6de3a77215624193c0645fc7a94a4c5da08373bd1852435687e928d751691cf1",
+ "errors": [],
+ "exact_failures": [
+  {
+   "where": "train_2step r0 s0",
+   "check": "invariants",
+   "reference": {
+    "accelerations": [
+     4
+    ],
+    "batch_digest": "25e340da55a07ab1",
+    "batch_size": 8,
+    "current_epoch": 0,
+    "lr": 0.0003,
+    "num_cascades": 12,
+    "ssim_k1": 0.01,
+    "ssim_k2": 0.03,
+    "ssim_win_size": 7,
+    "lr/adam#0/group0": 0.0003
+   },
+   "candidate": {
+    "accelerations": [
+     4
+    ],
+    "batch_digest": "25e340da55a07ab1",
+    "batch_size": 8,
+    "current_epoch": 0,
+    "lr": 0.0003,
+    "num_cascades": 12,
+    "ssim_k1": 0.01,
+    "ssim_k2": 0.03,
+    "ssim_win_size": 5,
+    "lr/adam#0/group0": 0.0003
+   }
+  },
+  {
+   "where": "train_2step r0 s1",
+   "check": "invariants",
+   "reference": {
+    "accelerations": [
+     4
+    ],
+    "batch_digest": "e32ec01c27d093af",
+    "batch_size": 8,
+    "current_epoch": 0,
+    "lr": 0.0003,
+    "num_cascades": 12,
+    "ssim_k1": 0.01,
+    "ssim_k2": 0.03,
+    "ssim_win_size": 7,
+    "lr/adam#1/group0": 0.0003
+   },
+   "candidate": {
+    "accelerations": [
+     4
+    ],
+    "batch_digest": "e32ec01c27d093af",
+    "batch_size": 8,
+    "current_epoch": 0,
+    "lr": 0.0003,
+    "num_cascades": 12,
+    "ssim_k1": 0.01,
+    "ssim_k2": 0.03,
+    "ssim_win_size": 5,
+    "lr/adam#1/group0": 0.0003
+   }
+  }
+ ],
+ "violations": [
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/adam#0/network.cascades.0.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.333268015076106,
+   "gate": 2.7767302855982507e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/adam#0/network.cascades.1.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.0003311378774372277,
+   "gate": 2.4835340807792078e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/adam#0/network.cascades.11.model.unet.up_conv.3.0.layers.4.weight",
+   "rel_err": 0.13849477605892901,
+   "gate": 0.1093106380666855
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/adam#0/network.cascades.11.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.3332967991059847,
+   "gate": 1e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.0.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.008981012555781669,
+   "gate": 0.0017040945554512893
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.1.dc_weight",
+   "rel_err": 0.01760717842103001,
+   "gate": 0.011493821665655338
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.1.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.011131816018590642,
+   "gate": 0.0011579978095488414
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.dc_weight",
+   "rel_err": 0.011446956899968242,
+   "gate": 0.0008479627410092545
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.model.unet.up_conv.3.0.layers.0.weight",
+   "rel_err": 0.023794572564686235,
+   "gate": 0.016086196990091388
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.model.unet.up_conv.3.0.layers.4.weight",
+   "rel_err": 0.022137204177197105,
+   "gate": 0.01475194633179705
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.010365329033522308,
+   "gate": 2.7347713893012885e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.010382260628688297,
+   "gate": 0.00255514925649784
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.model.unet.up_transpose_conv.3.layers.0.weight",
+   "rel_err": 0.022149550215091594,
+   "gate": 0.02126184657190429
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.dc_weight",
+   "rel_err": 0.008128078614524607,
+   "gate": 4.702671529944055e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_conv.2.layers.4.weight",
+   "rel_err": 0.022459871481619705,
+   "gate": 0.017015297409405227
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_conv.3.0.layers.0.weight",
+   "rel_err": 0.01800433479084037,
+   "gate": 0.0051446126880516155
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_conv.3.0.layers.4.weight",
+   "rel_err": 0.019682286441944065,
+   "gate": 0.0034830235764748375
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.011719701824786915,
+   "gate": 3.7850292038504245e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.016185348059716467,
+   "gate": 0.0004524823244856941
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_transpose_conv.3.layers.0.weight",
+   "rel_err": 0.022304824214328122,
+   "gate": 0.009838120311390997
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.2.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.009460509222062706,
+   "gate": 0.0003817160998924756
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.3.dc_weight",
+   "rel_err": 0.00908109039596275,
+   "gate": 0.0044617517170176535
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.3.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.01165306212137141,
+   "gate": 0.0013877288680377029
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.4.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.009637891739718345,
+   "gate": 0.0006886022803527788
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.5.dc_weight",
+   "rel_err": 0.01076167851143882,
+   "gate": 0.002716328763145444
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.5.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.01156554017681856,
+   "gate": 0.0005020617506646893
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.6.dc_weight",
+   "rel_err": 0.08777864466863225,
+   "gate": 0.02173334275829402
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.6.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.009915557068953139,
+   "gate": 0.00047245796309407516
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.7.dc_weight",
+   "rel_err": 0.010260551750233387,
+   "gate": 0.0008104739834592619
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.7.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.011541191094935956,
+   "gate": 0.0006258440223760162
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.7.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.015630885724030364,
+   "gate": 0.012794602100682211
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.8.dc_weight",
+   "rel_err": 0.011061472835398425,
+   "gate": 0.00031943071028245926
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.8.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.010388569652381597,
+   "gate": 0.00011038871130200168
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.8.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.011058010814729088,
+   "gate": 0.007585178010099165
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.9.dc_weight",
+   "rel_err": 0.009636375515977031,
+   "gate": 0.0008467500172953195
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.9.model.unet.up_conv.3.0.layers.4.weight",
+   "rel_err": 0.017262416358574107,
+   "gate": 0.013251530353086481
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.9.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.011541878642942642,
+   "gate": 0.0003978829749316418
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.9.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.01049838226862676,
+   "gate": 0.00515664832070771
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "loss/loss",
+   "rel_err": 0.01619191520026035,
+   "gate": 1.886209747852278e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.0.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.008980996768056823,
+   "gate": 0.001704007004506353
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.0.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.017874394896220832,
+   "gate": 0.0024458993537125467
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.1.dc_weight/exp_avg",
+   "rel_err": 0.017607233054653292,
+   "gate": 0.011493821665655338
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.1.dc_weight/exp_avg_sq",
+   "rel_err": 0.03552437246158228,
+   "gate": 0.023031853610478097
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.1.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.01113185642678245,
+   "gate": 0.0011580448592800382
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.1.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.021915093683025036,
+   "gate": 0.0018578838907427565
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.dc_weight/exp_avg",
+   "rel_err": 0.011446896373241616,
+   "gate": 0.000847962702843608
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.dc_weight/exp_avg_sq",
+   "rel_err": 0.023024947804139134,
+   "gate": 0.0016961589605294027
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.0.layers.0.weight/exp_avg",
+   "rel_err": 0.023843914239281276,
+   "gate": 0.01634940867094876
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.034050654394663635,
+   "gate": 0.014538365136450303
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.0.layers.4.weight/exp_avg",
+   "rel_err": 0.022137204270930196,
+   "gate": 0.01475194924093275
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.0.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.03089904288430483,
+   "gate": 0.015890116079865454
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.010365314121378115,
+   "gate": 2.732845080757903e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.0202269413848137,
+   "gate": 3.794813056443831e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.01038226217167175,
+   "gate": 0.0025551558155084905
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.020532603079621643,
+   "gate": 0.004317450576420086
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg",
+   "rel_err": 0.022149545752021133,
+   "gate": 0.021261845561695324
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.03677994966747902,
+   "gate": 0.014871371737367207
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.dc_weight/exp_avg",
+   "rel_err": 0.008128019324561152,
+   "gate": 4.707091125969346e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.dc_weight/exp_avg_sq",
+   "rel_err": 0.01632222952424033,
+   "gate": 9.3883089948535e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.2.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.027744062677317147,
+   "gate": 0.023661743949651176
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.2.layers.4.weight/exp_avg",
+   "rel_err": 0.022244638022776302,
+   "gate": 0.016924268515249485
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.2.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.03382813338459872,
+   "gate": 0.01615965865076759
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.0.weight/exp_avg",
+   "rel_err": 0.017721308598894325,
+   "gate": 0.005057721320010241
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.030100052436981408,
+   "gate": 0.004539573114765188
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.4.weight/exp_avg",
+   "rel_err": 0.019682286146672674,
+   "gate": 0.00348302260092751
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.03422843226312896,
+   "gate": 0.003837059460987033
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.01171971635759203,
+   "gate": 3.778061546246283e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.023540327683780785,
+   "gate": 6.549796269045448e-05
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.0161853550707996,
+   "gate": 0.00045244736357665785
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.027634812271991785,
+   "gate": 0.0006914098028309888
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg",
+   "rel_err": 0.022304821947960393,
+   "gate": 0.009838119991408862
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.03858694626192644,
+   "gate": 0.009544059459066207
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.2.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.009460492675336597,
+   "gate": 0.000381803144092901
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.2.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.018389680189340396,
+   "gate": 0.0008301814328014728
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.3.dc_weight/exp_avg",
+   "rel_err": 0.009081089966987517,
+   "gate": 0.004461538933921419
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.3.dc_weight/exp_avg_sq",
+   "rel_err": 0.018244703032206818,
+   "gate": 0.008930191175409267
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.3.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011653035451780215,
+   "gate": 0.0013876957520995662
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.3.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.023263745508585332,
+   "gate": 0.0027730312478790927
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.4.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.00963788164390856,
+   "gate": 0.0006886568553830118
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.4.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.018852368277636526,
+   "gate": 0.0009264499309584351
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.5.dc_weight/exp_avg",
+   "rel_err": 0.01076167851143882,
+   "gate": 0.0027164695736633013
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.5.dc_weight/exp_avg_sq",
+   "rel_err": 0.02163918865780074,
+   "gate": 0.005435047654444445
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.5.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011565539914899135,
+   "gate": 0.00050202177655057
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.5.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.023170794307600617,
+   "gate": 0.0008522533698559001
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.6.dc_weight/exp_avg",
+   "rel_err": 0.08777857729828109,
+   "gate": 0.02173321754450543
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.6.dc_weight/exp_avg_sq",
+   "rel_err": 0.18326238177580112,
+   "gate": 0.043624398397715966
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.6.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.00991556014458727,
+   "gate": 0.0004723105250446241
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.6.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.019355851634111004,
+   "gate": 0.0008929391540312731
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.dc_weight/exp_avg",
+   "rel_err": 0.010260567577765797,
+   "gate": 0.0008105209965045059
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.dc_weight/exp_avg_sq",
+   "rel_err": 0.020626350795308387,
+   "gate": 0.0016212439123729151
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011541164674428662,
+   "gate": 0.0006258192401368119
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.02315858964990621,
+   "gate": 0.000894721847767033
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.015630890543210495,
+   "gate": 0.012794574645117442
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.029990446367724084,
+   "gate": 0.017639359206259836
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.dc_weight/exp_avg",
+   "rel_err": 0.011061498308341829,
+   "gate": 0.00031943071028245926
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.dc_weight/exp_avg_sq",
+   "rel_err": 0.02224527800580305,
+   "gate": 0.0006388865547719348
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.02914939930613374,
+   "gate": 0.02228596357135447
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.010388596091616752,
+   "gate": 0.00011046187809511725
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.020317191555899134,
+   "gate": 0.00015802896523245717
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.011058013792244028,
+   "gate": 0.007585188687911734
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.01792976942842993,
+   "gate": 0.010598694006394455
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.03884513469503167,
+   "gate": 0.024358814942769882
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.dc_weight/exp_avg",
+   "rel_err": 0.009636334901822544,
+   "gate": 0.0008467499664452806
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.dc_weight/exp_avg_sq",
+   "rel_err": 0.01936562905993536,
+   "gate": 0.0016931978803040718
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.027706018832484722,
+   "gate": 0.018380320619258622
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.0.layers.4.weight/exp_avg",
+   "rel_err": 0.017262416282939,
+   "gate": 0.013251529065559146
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.0.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.02396432434110109,
+   "gate": 0.013309821777092069
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.01154183691781626,
+   "gate": 0.00039788821558568596
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.023128526709915494,
+   "gate": 0.0007855902449747294
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.010498374270315755,
+   "gate": 0.005156640866042106
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.01862666827570143,
+   "gate": 0.00795167443495206
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/adam#1/network.cascades.10.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.00031078198642954573,
+   "gate": 0.00012322231039141508
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/adam#1/network.cascades.11.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.00047911847944183536,
+   "gate": 0.0004216167022302823
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/adam#1/network.cascades.11.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.022958956398460316,
+   "gate": 0.01989479382748204
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/adam#1/network.cascades.8.dc_weight",
+   "rel_err": 0.00020128824476650564,
+   "gate": 1e-05
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.1.dc_weight",
+   "rel_err": 0.03159295593408662,
+   "gate": 0.011493821665655338
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.1.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.010603509127409339,
+   "gate": 0.007771483920962758
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.10.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.00959805197986142,
+   "gate": 0.0008450950107124753
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.11.dc_weight",
+   "rel_err": 0.006686727707143318,
+   "gate": 0.001157429548308296
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.11.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.012448256817929144,
+   "gate": 0.004169205122949687
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.3.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.009845036276314802,
+   "gate": 0.003600660925966167
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.4.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.008151937930780886,
+   "gate": 0.0015537903301949744
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.5.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.010472407293890006,
+   "gate": 0.003979111354093344
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.6.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.007863352096752978,
+   "gate": 0.002384324372304515
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.7.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.010718732966315057,
+   "gate": 0.004637723803910156
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.8.dc_weight",
+   "rel_err": 0.00940521266748686,
+   "gate": 0.002287723030726311
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.8.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.008850628186280704,
+   "gate": 0.003483070703826034
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.9.dc_weight",
+   "rel_err": 0.007921263452158307,
+   "gate": 0.003146447233257986
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.9.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.011290947391318406,
+   "gate": 0.0065147740587514335
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "loss/loss",
+   "rel_err": 0.021356691212264453,
+   "gate": 0.0018807550532757868
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.0.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.007427667256657783,
+   "gate": 0.0027299017516708287
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.0.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.014435154780975215,
+   "gate": 0.0024458993537125467
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.1.dc_weight/exp_avg",
+   "rel_err": 0.026508359362200973,
+   "gate": 0.011493821665655338
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.1.dc_weight/exp_avg_sq",
+   "rel_err": 0.05595996592104723,
+   "gate": 0.023031853610478097
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.1.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.01089862864302484,
+   "gate": 0.0033607071679522945
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.1.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.021118213294879676,
+   "gate": 0.006005048989637577
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.dc_weight/exp_avg",
+   "rel_err": 0.010278994287978639,
+   "gate": 0.0045109203391299315
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.dc_weight/exp_avg_sq",
+   "rel_err": 0.02114249717690589,
+   "gate": 0.00683939597799188
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.04996163799121829,
+   "gate": 0.040376082955659164
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.010067606822807594,
+   "gate": 0.0003702029750408787
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.0193098811277982,
+   "gate": 0.0005588392771694691
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.021408457551234203,
+   "gate": 0.014493448797327443
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.04186673164652036,
+   "gate": 0.03747149234574155
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.dc_weight/exp_avg",
+   "rel_err": 0.007481002286518328,
+   "gate": 0.0005455818380424798
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.dc_weight/exp_avg_sq",
+   "rel_err": 0.015306228627532564,
+   "gate": 0.0008707291262188411
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.03397137292254996,
+   "gate": 0.016224710748950284
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.03713802826936451,
+   "gate": 0.017036286604728744
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.012062229947879899,
+   "gate": 0.0017611097179104944
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.023629675281470513,
+   "gate": 0.0028710618867239523
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.01491063292687579,
+   "gate": 0.01129062449852983
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.026103156296757034,
+   "gate": 0.008554168297170615
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.0440858744323547,
+   "gate": 0.023787249964533765
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.2.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.0077470319582420115,
+   "gate": 0.003184018979903682
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.2.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.01498575719055663,
+   "gate": 0.004400692631262638
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.3.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.01083523484119753,
+   "gate": 0.0013876957520995662
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.3.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.02156288769819668,
+   "gate": 0.0027730312478790927
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.4.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.00898568516322357,
+   "gate": 0.0006886568553830118
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.4.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.01750326609191636,
+   "gate": 0.0009264499309584351
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.5.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011099681712047392,
+   "gate": 0.0019380302254600817
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.5.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.021778563504307815,
+   "gate": 0.002351686344341882
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.6.dc_weight/exp_avg_sq",
+   "rel_err": 0.18553061601702053,
+   "gate": 0.17040926074506194
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.6.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.009013215974272565,
+   "gate": 0.001110546604436109
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.6.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.01734633083886295,
+   "gate": 0.0018310020857789761
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.7.dc_weight/exp_avg",
+   "rel_err": 0.007527095769244969,
+   "gate": 0.00350116484728659
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.7.dc_weight/exp_avg_sq",
+   "rel_err": 0.016187747177435624,
+   "gate": 0.005964098740858476
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011204890881254715,
+   "gate": 0.0021746114689704847
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.022101523799540748,
+   "gate": 0.0036162206015099623
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.8.dc_weight/exp_avg",
+   "rel_err": 0.010287693980913391,
+   "gate": 0.0008986502151626019
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.8.dc_weight/exp_avg_sq",
+   "rel_err": 0.02096008300890066,
+   "gate": 0.001362926613281529
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.009749921636638403,
+   "gate": 0.001513987441869293
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.01880806522463612,
+   "gate": 0.0026065711123229554
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.022060444383104973,
+   "gate": 0.01526973529828346
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.dc_weight/exp_avg",
+   "rel_err": 0.008830392168305874,
+   "gate": 0.0010299648319357009
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.dc_weight/exp_avg_sq",
+   "rel_err": 0.018018799690341116,
+   "gate": 0.0016931978803040718
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.03499095911578046,
+   "gate": 0.032987581651371445
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.0.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.027435125838245814,
+   "gate": 0.024227009878298955
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011464749571648896,
+   "gate": 0.002963361626672006
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.02247221246838819,
+   "gate": 0.005147898237298748
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.020322467840202987,
+   "gate": 0.01269862567710222
+  }
+ ],
+ "arbitration": [],
+ "unresolved": [
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/adam#0/network.cascades.0.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.333268015076106,
+   "gate": 2.7767302855982507e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/adam#0/network.cascades.1.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.0003311378774372277,
+   "gate": 2.4835340807792078e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/adam#0/network.cascades.11.model.unet.up_conv.3.0.layers.4.weight",
+   "rel_err": 0.13849477605892901,
+   "gate": 0.1093106380666855,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "delta/adam#0/network.cascades.11.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.3332967991059847,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.0.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.008981012555781669,
+   "gate": 0.0017040945554512893,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.1.dc_weight",
+   "rel_err": 0.01760717842103001,
+   "gate": 0.011493821665655338,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.1.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.011131816018590642,
+   "gate": 0.0011579978095488414,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.dc_weight",
+   "rel_err": 0.011446956899968242,
+   "gate": 0.0008479627410092545,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.model.unet.up_conv.3.0.layers.0.weight",
+   "rel_err": 0.023794572564686235,
+   "gate": 0.016086196990091388,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.model.unet.up_conv.3.0.layers.4.weight",
+   "rel_err": 0.022137204177197105,
+   "gate": 0.01475194633179705,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.010365329033522308,
+   "gate": 2.7347713893012885e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.010382260628688297,
+   "gate": 0.00255514925649784,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.model.unet.up_transpose_conv.3.layers.0.weight",
+   "rel_err": 0.022149550215091594,
+   "gate": 0.02126184657190429,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.dc_weight",
+   "rel_err": 0.008128078614524607,
+   "gate": 4.702671529944055e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_conv.2.layers.4.weight",
+   "rel_err": 0.022459871481619705,
+   "gate": 0.017015297409405227,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_conv.3.0.layers.0.weight",
+   "rel_err": 0.01800433479084037,
+   "gate": 0.0051446126880516155,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_conv.3.0.layers.4.weight",
+   "rel_err": 0.019682286441944065,
+   "gate": 0.0034830235764748375,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.011719701824786915,
+   "gate": 3.7850292038504245e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.016185348059716467,
+   "gate": 0.0004524823244856941,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_transpose_conv.3.layers.0.weight",
+   "rel_err": 0.022304824214328122,
+   "gate": 0.009838120311390997,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.2.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.009460509222062706,
+   "gate": 0.0003817160998924756,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.3.dc_weight",
+   "rel_err": 0.00908109039596275,
+   "gate": 0.0044617517170176535,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.3.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.01165306212137141,
+   "gate": 0.0013877288680377029,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.4.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.009637891739718345,
+   "gate": 0.0006886022803527788,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.5.dc_weight",
+   "rel_err": 0.01076167851143882,
+   "gate": 0.002716328763145444,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.5.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.01156554017681856,
+   "gate": 0.0005020617506646893,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.6.dc_weight",
+   "rel_err": 0.08777864466863225,
+   "gate": 0.02173334275829402,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.6.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.009915557068953139,
+   "gate": 0.00047245796309407516,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.7.dc_weight",
+   "rel_err": 0.010260551750233387,
+   "gate": 0.0008104739834592619,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.7.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.011541191094935956,
+   "gate": 0.0006258440223760162,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.7.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.015630885724030364,
+   "gate": 0.012794602100682211,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.8.dc_weight",
+   "rel_err": 0.011061472835398425,
+   "gate": 0.00031943071028245926,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.8.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.010388569652381597,
+   "gate": 0.00011038871130200168,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.8.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.011058010814729088,
+   "gate": 0.007585178010099165,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.9.dc_weight",
+   "rel_err": 0.009636375515977031,
+   "gate": 0.0008467500172953195,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.9.model.unet.up_conv.3.0.layers.4.weight",
+   "rel_err": 0.017262416358574107,
+   "gate": 0.013251530353086481,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.9.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.011541878642942642,
+   "gate": 0.0003978829749316418,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.9.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.01049838226862676,
+   "gate": 0.00515664832070771,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "loss/loss",
+   "rel_err": 0.01619191520026035,
+   "gate": 1.886209747852278e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.0.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.008980996768056823,
+   "gate": 0.001704007004506353,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.0.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.017874394896220832,
+   "gate": 0.0024458993537125467,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.1.dc_weight/exp_avg",
+   "rel_err": 0.017607233054653292,
+   "gate": 0.011493821665655338,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.1.dc_weight/exp_avg_sq",
+   "rel_err": 0.03552437246158228,
+   "gate": 0.023031853610478097,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.1.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.01113185642678245,
+   "gate": 0.0011580448592800382,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.1.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.021915093683025036,
+   "gate": 0.0018578838907427565,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.dc_weight/exp_avg",
+   "rel_err": 0.011446896373241616,
+   "gate": 0.000847962702843608,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.dc_weight/exp_avg_sq",
+   "rel_err": 0.023024947804139134,
+   "gate": 0.0016961589605294027,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.0.layers.0.weight/exp_avg",
+   "rel_err": 0.023843914239281276,
+   "gate": 0.01634940867094876,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.034050654394663635,
+   "gate": 0.014538365136450303,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.0.layers.4.weight/exp_avg",
+   "rel_err": 0.022137204270930196,
+   "gate": 0.01475194924093275,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.0.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.03089904288430483,
+   "gate": 0.015890116079865454,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.010365314121378115,
+   "gate": 2.732845080757903e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.0202269413848137,
+   "gate": 3.794813056443831e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.01038226217167175,
+   "gate": 0.0025551558155084905,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.020532603079621643,
+   "gate": 0.004317450576420086,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg",
+   "rel_err": 0.022149545752021133,
+   "gate": 0.021261845561695324,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.03677994966747902,
+   "gate": 0.014871371737367207,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.dc_weight/exp_avg",
+   "rel_err": 0.008128019324561152,
+   "gate": 4.707091125969346e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.dc_weight/exp_avg_sq",
+   "rel_err": 0.01632222952424033,
+   "gate": 9.3883089948535e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.2.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.027744062677317147,
+   "gate": 0.023661743949651176,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.2.layers.4.weight/exp_avg",
+   "rel_err": 0.022244638022776302,
+   "gate": 0.016924268515249485,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.2.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.03382813338459872,
+   "gate": 0.01615965865076759,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.0.weight/exp_avg",
+   "rel_err": 0.017721308598894325,
+   "gate": 0.005057721320010241,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.030100052436981408,
+   "gate": 0.004539573114765188,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.4.weight/exp_avg",
+   "rel_err": 0.019682286146672674,
+   "gate": 0.00348302260092751,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.03422843226312896,
+   "gate": 0.003837059460987033,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.01171971635759203,
+   "gate": 3.778061546246283e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.023540327683780785,
+   "gate": 6.549796269045448e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.0161853550707996,
+   "gate": 0.00045244736357665785,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.027634812271991785,
+   "gate": 0.0006914098028309888,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg",
+   "rel_err": 0.022304821947960393,
+   "gate": 0.009838119991408862,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.03858694626192644,
+   "gate": 0.009544059459066207,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.2.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.009460492675336597,
+   "gate": 0.000381803144092901,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.2.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.018389680189340396,
+   "gate": 0.0008301814328014728,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.3.dc_weight/exp_avg",
+   "rel_err": 0.009081089966987517,
+   "gate": 0.004461538933921419,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.3.dc_weight/exp_avg_sq",
+   "rel_err": 0.018244703032206818,
+   "gate": 0.008930191175409267,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.3.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011653035451780215,
+   "gate": 0.0013876957520995662,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.3.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.023263745508585332,
+   "gate": 0.0027730312478790927,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.4.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.00963788164390856,
+   "gate": 0.0006886568553830118,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.4.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.018852368277636526,
+   "gate": 0.0009264499309584351,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.5.dc_weight/exp_avg",
+   "rel_err": 0.01076167851143882,
+   "gate": 0.0027164695736633013,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.5.dc_weight/exp_avg_sq",
+   "rel_err": 0.02163918865780074,
+   "gate": 0.005435047654444445,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.5.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011565539914899135,
+   "gate": 0.00050202177655057,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.5.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.023170794307600617,
+   "gate": 0.0008522533698559001,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.6.dc_weight/exp_avg",
+   "rel_err": 0.08777857729828109,
+   "gate": 0.02173321754450543,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.6.dc_weight/exp_avg_sq",
+   "rel_err": 0.18326238177580112,
+   "gate": 0.043624398397715966,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.6.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.00991556014458727,
+   "gate": 0.0004723105250446241,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.6.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.019355851634111004,
+   "gate": 0.0008929391540312731,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.dc_weight/exp_avg",
+   "rel_err": 0.010260567577765797,
+   "gate": 0.0008105209965045059,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.dc_weight/exp_avg_sq",
+   "rel_err": 0.020626350795308387,
+   "gate": 0.0016212439123729151,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011541164674428662,
+   "gate": 0.0006258192401368119,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.02315858964990621,
+   "gate": 0.000894721847767033,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.015630890543210495,
+   "gate": 0.012794574645117442,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.029990446367724084,
+   "gate": 0.017639359206259836,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.dc_weight/exp_avg",
+   "rel_err": 0.011061498308341829,
+   "gate": 0.00031943071028245926,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.dc_weight/exp_avg_sq",
+   "rel_err": 0.02224527800580305,
+   "gate": 0.0006388865547719348,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.02914939930613374,
+   "gate": 0.02228596357135447,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.010388596091616752,
+   "gate": 0.00011046187809511725,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.020317191555899134,
+   "gate": 0.00015802896523245717,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.011058013792244028,
+   "gate": 0.007585188687911734,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.01792976942842993,
+   "gate": 0.010598694006394455,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.03884513469503167,
+   "gate": 0.024358814942769882,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.dc_weight/exp_avg",
+   "rel_err": 0.009636334901822544,
+   "gate": 0.0008467499664452806,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.dc_weight/exp_avg_sq",
+   "rel_err": 0.01936562905993536,
+   "gate": 0.0016931978803040718,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.027706018832484722,
+   "gate": 0.018380320619258622,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.0.layers.4.weight/exp_avg",
+   "rel_err": 0.017262416282939,
+   "gate": 0.013251529065559146,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.0.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.02396432434110109,
+   "gate": 0.013309821777092069,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.01154183691781626,
+   "gate": 0.00039788821558568596,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.023128526709915494,
+   "gate": 0.0007855902449747294,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.010498374270315755,
+   "gate": 0.005156640866042106,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.01862666827570143,
+   "gate": 0.00795167443495206,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/adam#1/network.cascades.10.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.00031078198642954573,
+   "gate": 0.00012322231039141508,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/adam#1/network.cascades.11.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.00047911847944183536,
+   "gate": 0.0004216167022302823,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/adam#1/network.cascades.11.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.022958956398460316,
+   "gate": 0.01989479382748204,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "delta/adam#1/network.cascades.8.dc_weight",
+   "rel_err": 0.00020128824476650564,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.1.dc_weight",
+   "rel_err": 0.03159295593408662,
+   "gate": 0.011493821665655338,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.1.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.010603509127409339,
+   "gate": 0.007771483920962758,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.10.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.00959805197986142,
+   "gate": 0.0008450950107124753,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.11.dc_weight",
+   "rel_err": 0.006686727707143318,
+   "gate": 0.001157429548308296,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.11.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.012448256817929144,
+   "gate": 0.004169205122949687,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.3.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.009845036276314802,
+   "gate": 0.003600660925966167,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.4.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.008151937930780886,
+   "gate": 0.0015537903301949744,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.5.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.010472407293890006,
+   "gate": 0.003979111354093344,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.6.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.007863352096752978,
+   "gate": 0.002384324372304515,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.7.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.010718732966315057,
+   "gate": 0.004637723803910156,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.8.dc_weight",
+   "rel_err": 0.00940521266748686,
+   "gate": 0.002287723030726311,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.8.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.008850628186280704,
+   "gate": 0.003483070703826034,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.9.dc_weight",
+   "rel_err": 0.007921263452158307,
+   "gate": 0.003146447233257986,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "grad/adam#1/network.cascades.9.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.011290947391318406,
+   "gate": 0.0065147740587514335,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "loss/loss",
+   "rel_err": 0.021356691212264453,
+   "gate": 0.0018807550532757868,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.0.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.007427667256657783,
+   "gate": 0.0027299017516708287,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.0.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.014435154780975215,
+   "gate": 0.0024458993537125467,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.1.dc_weight/exp_avg",
+   "rel_err": 0.026508359362200973,
+   "gate": 0.011493821665655338,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.1.dc_weight/exp_avg_sq",
+   "rel_err": 0.05595996592104723,
+   "gate": 0.023031853610478097,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.1.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.01089862864302484,
+   "gate": 0.0033607071679522945,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.1.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.021118213294879676,
+   "gate": 0.006005048989637577,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.dc_weight/exp_avg",
+   "rel_err": 0.010278994287978639,
+   "gate": 0.0045109203391299315,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.dc_weight/exp_avg_sq",
+   "rel_err": 0.02114249717690589,
+   "gate": 0.00683939597799188,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.04996163799121829,
+   "gate": 0.040376082955659164,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.010067606822807594,
+   "gate": 0.0003702029750408787,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.0193098811277982,
+   "gate": 0.0005588392771694691,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.021408457551234203,
+   "gate": 0.014493448797327443,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.04186673164652036,
+   "gate": 0.03747149234574155,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.dc_weight/exp_avg",
+   "rel_err": 0.007481002286518328,
+   "gate": 0.0005455818380424798,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.dc_weight/exp_avg_sq",
+   "rel_err": 0.015306228627532564,
+   "gate": 0.0008707291262188411,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.03397137292254996,
+   "gate": 0.016224710748950284,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.0.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.03713802826936451,
+   "gate": 0.017036286604728744,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.012062229947879899,
+   "gate": 0.0017611097179104944,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.023629675281470513,
+   "gate": 0.0028710618867239523,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.weight/exp_avg",
+   "rel_err": 0.01491063292687579,
+   "gate": 0.01129062449852983,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.026103156296757034,
+   "gate": 0.008554168297170615,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_transpose_conv.3.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.0440858744323547,
+   "gate": 0.023787249964533765,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.2.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.0077470319582420115,
+   "gate": 0.003184018979903682,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.2.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.01498575719055663,
+   "gate": 0.004400692631262638,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.3.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.01083523484119753,
+   "gate": 0.0013876957520995662,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.3.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.02156288769819668,
+   "gate": 0.0027730312478790927,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.4.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.00898568516322357,
+   "gate": 0.0006886568553830118,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.4.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.01750326609191636,
+   "gate": 0.0009264499309584351,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.5.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011099681712047392,
+   "gate": 0.0019380302254600817,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.5.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.021778563504307815,
+   "gate": 0.002351686344341882,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.6.dc_weight/exp_avg_sq",
+   "rel_err": 0.18553061601702053,
+   "gate": 0.17040926074506194,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.6.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.009013215974272565,
+   "gate": 0.001110546604436109,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.6.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.01734633083886295,
+   "gate": 0.0018310020857789761,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.7.dc_weight/exp_avg",
+   "rel_err": 0.007527095769244969,
+   "gate": 0.00350116484728659,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.7.dc_weight/exp_avg_sq",
+   "rel_err": 0.016187747177435624,
+   "gate": 0.005964098740858476,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011204890881254715,
+   "gate": 0.0021746114689704847,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.7.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.022101523799540748,
+   "gate": 0.0036162206015099623,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.8.dc_weight/exp_avg",
+   "rel_err": 0.010287693980913391,
+   "gate": 0.0008986502151626019,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.8.dc_weight/exp_avg_sq",
+   "rel_err": 0.02096008300890066,
+   "gate": 0.001362926613281529,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.009749921636638403,
+   "gate": 0.001513987441869293,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.01880806522463612,
+   "gate": 0.0026065711123229554,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.8.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.022060444383104973,
+   "gate": 0.01526973529828346,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.dc_weight/exp_avg",
+   "rel_err": 0.008830392168305874,
+   "gate": 0.0010299648319357009,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.dc_weight/exp_avg_sq",
+   "rel_err": 0.018018799690341116,
+   "gate": 0.0016931978803040718,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.0.layers.0.weight/exp_avg_sq",
+   "rel_err": 0.03499095911578046,
+   "gate": 0.032987581651371445,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.0.layers.4.weight/exp_avg_sq",
+   "rel_err": 0.027435125838245814,
+   "gate": 0.024227009878298955,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.011464749571648896,
+   "gate": 0.002963361626672006,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.02247221246838819,
+   "gate": 0.005147898237298748,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "train_2step r0 s1",
+   "tensor": "optim/adam/network.cascades.9.model.unet.up_conv.3.1.weight/exp_avg_sq",
+   "rel_err": 0.020322467840202987,
+   "gate": 0.01269862567710222,
+   "arbitration": "no fp64 reference"
+  }
+ ],
+ "excluded": {},
+ "dtype_changes": [],
+ "precision_mode_changes": [],
+ "checked": 3242,
+ "bitwise_identical": 690,
+ "closest": [
+  {
+   "ratio": 33329.67991059847,
+   "where": "train_2step r0 s0",
+   "tensor": "delta/adam#0/network.cascades.11.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.3332967991059847,
+   "gate": 1e-05
+  },
+  {
+   "ratio": 12002.174528964122,
+   "where": "train_2step r0 s0",
+   "tensor": "delta/adam#0/network.cascades.0.model.unet.up_conv.3.1.weight",
+   "rel_err": 0.333268015076106,
+   "gate": 2.7767302855982507e-05
+  },
+  {
+   "ratio": 858.43661971831,
+   "where": "train_2step r0 s0",
+   "tensor": "loss/loss",
+   "rel_err": 0.01619191520026035,
+   "gate": 1.886209747852278e-05
+  },
+  {
+   "ratio": 533.0154894051258,
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.0202269413848137,
+   "gate": 3.794813056443831e-05
+  },
+  {
+   "ratio": 379.2865608943881,
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.10.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.010365314121378115,
+   "gate": 2.732845080757903e-05
+  },
+  {
+   "ratio": 379.019945655149,
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.10.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.010365329033522308,
+   "gate": 2.7347713893012885e-05
+  },
+  {
+   "ratio": 359.4054947179525,
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.bias/exp_avg_sq",
+   "rel_err": 0.023540327683780785,
+   "gate": 6.549796269045448e-05
+  },
+  {
+   "ratio": 310.204484869661,
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.model.unet.up_conv.3.1.bias/exp_avg",
+   "rel_err": 0.01171971635759203,
+   "gate": 3.778061546246283e-05
+  },
+  {
+   "ratio": 309.63306208746627,
+   "where": "train_2step r0 s0",
+   "tensor": "grad/adam#0/network.cascades.11.model.unet.up_conv.3.1.bias",
+   "rel_err": 0.011719701824786915,
+   "gate": 3.7850292038504245e-05
+  },
+  {
+   "ratio": 173.85696969696968,
+   "where": "train_2step r0 s0",
+   "tensor": "optim/adam/network.cascades.11.dc_weight/exp_avg_sq",
+   "rel_err": 0.01632222952424033,
+   "gate": 9.3883089948535e-05
+  }
+ ],
+ "traced_only_cases": [],
+ "bitwise_trusted": true,
+ "measured_tier": "N1"
+}

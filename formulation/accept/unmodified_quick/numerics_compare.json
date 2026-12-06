@@ -1,0 +1,18 @@
+{
+ "status": "PASS",
+ "thresholds_sha256": "6de3a77215624193c0645fc7a94a4c5da08373bd1852435687e928d751691cf1",
+ "errors": [],
+ "exact_failures": [],
+ "violations": [],
+ "arbitration": [],
+ "unresolved": [],
+ "excluded": {},
+ "dtype_changes": [],
+ "precision_mode_changes": [],
+ "checked": 3242,
+ "bitwise_identical": 3242,
+ "closest": [],
+ "traced_only_cases": [],
+ "bitwise_trusted": true,
+ "measured_tier": "N0"
+}

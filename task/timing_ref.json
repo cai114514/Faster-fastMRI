@@ -1,0 +1,44 @@
+{
+ "task": "fastMRI E2E-VarNet multi-coil knee MRI reconstruction (facebookresearch/fastMRI@91f2df47, MRIData-Stanford-Knee-3D-FSE 8-coil 320x256, 4x equispaced, 12 cascades, SSIMLoss, Adam) on 1x NVIDIA A800-SXM4-80GB",
+ "reference_commit": "91f2df4711adbb6d643df1810f234e4abcf5881b",
+ "runs_count": 3,
+ "total_s_runs": [
+  17.8725,
+  17.8607,
+  17.8202
+ ],
+ "total_s": 17.8511,
+ "iterations_timed": 40,
+ "s_per_iteration": 0.446278,
+ "spread": 0.0029,
+ "window_ratio": 0.9995,
+ "peak_memory_allocated_gib": 18.46,
+ "startup_to_first_iteration_s": 3.08,
+ "fingerprint": {
+  "dataset_name": "MRIData-Stanford-Knee-3D-FSE",
+  "model_variant": "E2E-VarNet-12",
+  "num_cascades": 12,
+  "chans": 18,
+  "sens_chans": 8,
+  "batch_size": 8,
+  "warmup": 10,
+  "window": 20,
+  "repeats": 2,
+  "mode": "time",
+  "gpu_name": "NVIDIA A800-SXM4-80GB",
+  "gpu_uuid": "6821a2b0-b447-c317-e803-8bfe85df709c",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "cudnn": 91002,
+  "python": "3.11.18",
+  "math_mode": {
+   "matmul.allow_tf32": false,
+   "cudnn.allow_tf32": true,
+   "float32_matmul_precision": "highest",
+   "cudnn.deterministic": false,
+   "cudnn.benchmark": false,
+   "deterministic_algorithms": false
+  },
+  "candidate_environment": {}
+ }
+}

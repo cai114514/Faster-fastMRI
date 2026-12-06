@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "mode": "time",
+ "window_s": [
+  2.46367,
+  2.46347
+ ],
+ "dl_wait_s": [
+  0.004399,
+  0.005511
+ ],
+ "total_s": 4.92714,
+ "iterations_timed": 40,
+ "s_per_iteration": 0.123178,
+ "iter_s": [],
+ "dynamo_frames_before": 0,
+ "dynamo_frames_after": 0,
+ "recompiled_in_window": false,
+ "peak_memory_allocated_gib": 0.65,
+ "peak_memory_reserved_gib": 7.951,
+ "startup_to_first_iteration_s": 22.79,
+ "process_wall_s": 28.83,
+ "fingerprint": {
+  "dataset_name": "MRIData-Stanford-Knee-3D-FSE",
+  "model_variant": "E2E-VarNet-12",
+  "num_cascades": 12,
+  "chans": 18,
+  "sens_chans": 8,
+  "batch_size": 8,
+  "warmup": 10,
+  "window": 20,
+  "repeats": 2,
+  "mode": "time",
+  "gpu_name": "NVIDIA A800-SXM4-80GB",
+  "gpu_uuid": "6821a2b0-b447-c317-e803-8bfe85df709c",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "cudnn": 91002,
+  "python": "3.11.18",
+  "math_mode": {
+   "matmul.allow_tf32": false,
+   "cudnn.allow_tf32": true,
+   "float32_matmul_precision": "highest",
+   "cudnn.deterministic": false,
+   "cudnn.benchmark": false,
+   "deterministic_algorithms": false
+  },
+  "candidate_environment": {
+   "FASTMRI_OPT_CUDAGRAPH": "1",
+   "FASTMRI_OPT_CUDA_CONV3X3": "1",
+   "FASTMRI_OPT_CUDA_KSPACE": "1",
+   "FASTMRI_OPT_CUDA_SSIM": "1",
+   "FASTMRI_OPT_CUDA_UNET": "1",
+   "FASTMRI_OPT_CUDA_WEIGHT": "1",
+   "FASTMRI_OPT_DSENS_CHAIN": "1",
+   "FASTMRI_OPT_FP16": "1",
+   "FASTMRI_OPT_KSPACE": "1",
+   "FASTMRI_OPT_TRITON_IN": "1",
+   "FASTMRI_OPT_UNNORM_FFT": "1"
+  }
+ }
+}

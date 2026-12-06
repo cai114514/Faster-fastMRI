@@ -1,0 +1,9 @@
+{
+  "environment": {
+    "FASTMRI_OPT_KSPACE": "1",
+    "FASTMRI_OPT_BF16": "1",
+    "FASTMRI_OPT_TRITON_IN": "1",
+    "FASTMRI_OPT_CUDA_UNET": "1",
+    "FASTMRI_OPT_CUDAGRAPH": "1"
+  }
+}

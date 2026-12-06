@@ -1,0 +1,102 @@
+{
+ "task": "fastMRI E2E-VarNet multi-coil knee MRI reconstruction (facebookresearch/fastMRI@91f2df47, MRIData-Stanford-Knee-3D-FSE 8-coil 320x256, 4x equispaced, 12 cascades, SSIMLoss, Adam) on 1x NVIDIA A800-SXM4-80GB",
+ "dataset_name": "MRIData-Stanford-Knee-3D-FSE",
+ "model_variant": "E2E-VarNet-12",
+ "num_cascades": 12,
+ "pools": 4,
+ "chans": 18,
+ "sens_pools": 4,
+ "sens_chans": 8,
+ "mask_type": "equispaced_fraction",
+ "center_fractions": [0.08],
+ "accelerations": [4],
+ "world_size": 1,
+ "per_rank_batch": 8,
+ "lr": 0.0003,
+ "lr_step_size": 40,
+ "lr_gamma": 0.1,
+ "weight_decay": 0.0,
+ "max_epochs": 50,
+ "agent_max_tier": "N2",
+ "math_mode": "default",
+ "python": "$ASSETS/env/bin/python",
+ "reference": "targets/reference",
+ "reference_commit": "91f2df4711adbb6d643df1810f234e4abcf5881b",
+ "gpu_lock": "/tmp/fastmri_gpu.lock",
+ "scratch": "/tmp",
+ "nsys": "/usr/local/cuda-12.8/bin/nsys",
+ "data": {
+  "data_root": "/s3_1/s3_1/home/ZhangRunXun/datasets/public/MRIData-Stanford-Knee-3D-FSE",
+  "split": "train"
+ },
+ "numerics": {
+  "adapter": "bench.fastmri_adapter:FastMRIAdapter",
+  "cases": "bench/cases.json",
+  "sketch_dim": 4096,
+  "ref": "task/records/ref",
+  "thresholds": "task/thresholds.json",
+  "keep_records": false,
+  "exclude": []
+ },
+ "timing": {
+  "warmup": 10,
+  "window": 20,
+  "repeats": 2,
+  "reference_runs": 3,
+  "frozen_band": 0.05,
+  "pair_band": 0.03,
+  "window_band": 0.05,
+  "window_band_candidate": 0.12
+ },
+ "benefit": {
+  "min_speedup": 1.02
+ },
+ "trajectory": {
+  "spec": "task/traj/spec.json",
+  "frozen": "task/traj/frozen.json",
+  "ref": "task/traj/ref",
+  "seeds": 1,
+  "sigma_k": 3.0
+ },
+ "timeouts_s": {
+  "timing": 900,
+  "profile": 900,
+  "numerics": 900,
+  "trajectory": 1200
+ },
+ "min_scratch_free_gib": 30,
+ "reserved_env": [
+  "TMPDIR",
+  "TMP",
+  "TEMP",
+  "TORCHINDUCTOR_CACHE_DIR",
+  "TRITON_CACHE_DIR",
+  "CUDA_CACHE_PATH",
+  "XDG_CACHE_HOME",
+  "MPLCONFIGDIR",
+  "CUDA_VISIBLE_DEVICES",
+  "CUDA_DEVICE_ORDER",
+  "PYTHONPATH",
+  "PYTHONHOME",
+  "PYTHONNOUSERSITE",
+  "HF_HOME",
+  "HF_HUB_OFFLINE",
+  "TRANSFORMERS_OFFLINE",
+  "HF_DATASETS_OFFLINE",
+  "NVIDIA_TF32_OVERRIDE",
+  "CUBLAS_WORKSPACE_CONFIG",
+  "LD_PRELOAD",
+  "LD_LIBRARY_PATH",
+  "PATH"
+ ],
+ "invalid_run_signatures": [
+  {
+   "regex": "hit config\\.(recompile_limit|cache_size_limit)",
+   "reason": "torch.compile hit the recompile limit: that code runs eager from then on, not the configuration requested"
+  },
+  {
+   "regex": "skipping cudagraphs due to",
+   "reason": "CUDA graphs were requested but skipped: the run measured the path without graphs"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+[numerics-phase] rank=0 case=traj_s101 phase=start t=0.02
+[numerics-phase] rank=0 case=traj_s101 phase=built t=5.62
+W1206 18:55:28.601000 3256288 site-packages/torch/utils/cpp_extension.py:2425] TORCH_CUDA_ARCH_LIST is not set, all archs for visible cards are included for compilation. 
+W1206 18:55:28.601000 3256288 site-packages/torch/utils/cpp_extension.py:2425] If this is not desired, please set os.environ['TORCH_CUDA_ARCH_LIST'] to specific architectures.

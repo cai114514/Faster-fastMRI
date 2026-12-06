@@ -1,0 +1,29 @@
+{
+ "inputs": {
+  "/s3_1/s3_1/home/ZhangRunXun/datasets/public/MRIData-Stanford-Knee-3D-FSE/annotations/train.json": {
+   "kind": "sha256",
+   "size": 2388,
+   "sha256": "1adc16a78275c8504f2c97371371b54692c5dc6f04917877a3f8eaffc45d5a0c"
+  },
+  "/s3_1/s3_1/home/ZhangRunXun/datasets/public/MRIData-Stanford-Knee-3D-FSE/annotations/val.json": {
+   "kind": "sha256",
+   "size": 526,
+   "sha256": "b342abb40259356c02f07fa3789cddbb2ca46ca2ec90efc0ba3ead0e4c742895"
+  },
+  "/s3_1/s3_1/home/ZhangRunXun/datasets/public/MRIData-Stanford-Knee-3D-FSE/annotations/test.json": {
+   "kind": "sha256",
+   "size": 682,
+   "sha256": "bf16ab57d87b103596a54b8af3753584808094e51e1c8716b3b4c2ca421d0c3e"
+  },
+  "/s3_1/s3_1/home/ZhangRunXun/datasets/public/MRIData-Stanford-Knee-3D-FSE/metadata.csv": {
+   "kind": "sha256",
+   "size": 12046,
+   "sha256": "002b6fc209801094b866f14f0c322efc11de175b895eb12a8acd8caf028adb87"
+  },
+  "/s3_1/s3_1/home/ZhangRunXun/datasets/public/MRIData-Stanford-Knee-3D-FSE/files": {
+   "kind": "dir_manifest",
+   "sha256": "d2510bd50b7e0bea8666cb2e86ccead680c1e975e75083c01a8a7823d6737401"
+  }
+ },
+ "reference_commit": "91f2df4711adbb6d643df1810f234e4abcf5881b"
+}

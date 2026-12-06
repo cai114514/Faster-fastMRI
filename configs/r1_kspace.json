@@ -1,0 +1,5 @@
+{
+  "environment": {
+    "FASTMRI_OPT_KSPACE": "1"
+  }
+}

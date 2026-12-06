@@ -1,0 +1,2 @@
+[numerics-phase] rank=0 case=traj_s101 phase=start t=0.03
+[numerics-phase] rank=0 case=traj_s101 phase=built t=6.28

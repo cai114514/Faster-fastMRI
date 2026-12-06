@@ -1,0 +1,315 @@
+{
+ "status": "PASS",
+ "final": true,
+ "n1": false,
+ "quick": false,
+ "skip_timing": false,
+ "tree": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri/ws/fastmri",
+ "config": "configs/r6_all.json",
+ "environment": {
+  "FASTMRI_OPT_KSPACE": "1",
+  "FASTMRI_OPT_FP16": "1",
+  "FASTMRI_OPT_TRITON_IN": "1",
+  "FASTMRI_OPT_CUDA_UNET": "1",
+  "FASTMRI_OPT_CUDA_KSPACE": "1",
+  "FASTMRI_OPT_UNNORM_FFT": "1",
+  "FASTMRI_OPT_CUDA_SSIM": "1",
+  "FASTMRI_OPT_CUDA_CONV3X3": "1",
+  "FASTMRI_OPT_DSENS_CHAIN": "1",
+  "FASTMRI_OPT_CUDA_WEIGHT": "1",
+  "FASTMRI_OPT_CUDAGRAPH": "1"
+ },
+ "correctness": {
+  "stage": "statistical",
+  "measured_tier": "N1",
+  "numerics": {
+   "status": "INCORRECT",
+   "bitwise": false,
+   "bitwise_count": 694,
+   "measured_tier": "N1",
+   "checked": 3242,
+   "exact_failures": [],
+   "errors": [],
+   "violations_diagnostic_only": 59,
+   "report": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri/ws/runs/clawo-final/1206_185305/numerics_compare.json"
+  },
+  "trajectory": {
+   "seeds": [
+    101
+   ],
+   "sigma_k": 3.0,
+   "endpoints": {
+    "mean_step_delta_step0": {
+     "state": "within",
+     "mean": 4.0561258702904307e-10,
+     "sigma_seed": 2.5848298745090815e-08,
+     "bound": 7.754489623527244e-08,
+     "mean_in_sigma": 0.01569204190299287,
+     "diffs": [
+      4.0561258702904307e-10
+     ]
+    },
+    "loss_early": {
+     "state": "within",
+     "mean": 0.00025379061698910244,
+     "sigma_seed": 0.0051886453041953395,
+     "bound": 0.015565935912586018,
+     "mean_in_sigma": 0.048912693412266416,
+     "diffs": [
+      0.00025379061698910244
+     ]
+    },
+    "loss_late": {
+     "state": "within",
+     "mean": 4.00497363163832e-05,
+     "sigma_seed": 0.004149083190525521,
+     "bound": 0.012447249571576564,
+     "mean_in_sigma": 0.009652671319735701,
+     "diffs": [
+      4.00497363163832e-05
+     ]
+    },
+    "step_delta_norm_late": {
+     "state": "within",
+     "mean": -6.630212437810923e-05,
+     "sigma_seed": 0.003274765413049288,
+     "bound": 0.009824296239147864,
+     "mean_in_sigma": -0.020246373713948627,
+     "diffs": [
+      -6.630212437810923e-05
+     ]
+    },
+    "param_shift_late": {
+     "state": "within",
+     "mean": -0.0030698185657378474,
+     "sigma_seed": 0.023840043489214754,
+     "bound": 0.07152013046764426,
+     "mean_in_sigma": -0.12876732238876304,
+     "diffs": [
+      -0.0030698185657378474
+     ]
+    }
+   },
+   "verdict": "equivalent",
+   "report": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri/ws/runs/clawo-final/1206_185305/traj_compare.json"
+  },
+  "passed": true,
+  "verdict": "equivalent"
+ },
+ "performance": {
+  "mode": "final_sandwich",
+  "reference_s_per_iteration": 0.446977,
+  "candidate_s_per_iteration": 0.123178,
+  "speedup": 3.6287,
+  "reference_spread": 0.003,
+  "reference_pair_window_spread": [
+   0.0037,
+   0.0022
+  ],
+  "frozen_reference_s_per_iteration": 0.446278,
+  "runs": {
+   "ref_a": {
+    "status": "ok",
+    "mode": "time",
+    "window_s": [
+     8.917789,
+     8.93483
+    ],
+    "dl_wait_s": [
+     0.004301,
+     0.004513
+    ],
+    "total_s": 17.852619,
+    "iterations_timed": 40,
+    "s_per_iteration": 0.446315,
+    "iter_s": [],
+    "dynamo_frames_before": 0,
+    "dynamo_frames_after": 0,
+    "recompiled_in_window": false,
+    "peak_memory_allocated_gib": 18.46,
+    "peak_memory_reserved_gib": 19.129,
+    "startup_to_first_iteration_s": 3.0,
+    "process_wall_s": 24.86,
+    "fingerprint": {
+     "dataset_name": "MRIData-Stanford-Knee-3D-FSE",
+     "model_variant": "E2E-VarNet-12",
+     "num_cascades": 12,
+     "chans": 18,
+     "sens_chans": 8,
+     "batch_size": 8,
+     "warmup": 10,
+     "window": 20,
+     "repeats": 2,
+     "mode": "time",
+     "gpu_name": "NVIDIA A800-SXM4-80GB",
+     "gpu_uuid": "6821a2b0-b447-c317-e803-8bfe85df709c",
+     "torch": "2.8.0+cu128",
+     "cuda": "12.8",
+     "cudnn": 91002,
+     "python": "3.11.18",
+     "math_mode": {
+      "matmul.allow_tf32": false,
+      "cudnn.allow_tf32": true,
+      "float32_matmul_precision": "highest",
+      "cudnn.deterministic": false,
+      "cudnn.benchmark": false,
+      "deterministic_algorithms": false
+     },
+     "candidate_environment": {}
+    },
+    "window_ratio": 0.9981,
+    "window_ratio_vs_frozen": -0.0014
+   },
+   "cand": {
+    "status": "ok",
+    "mode": "time",
+    "window_s": [
+     2.46367,
+     2.46347
+    ],
+    "dl_wait_s": [
+     0.004399,
+     0.005511
+    ],
+    "total_s": 4.92714,
+    "iterations_timed": 40,
+    "s_per_iteration": 0.123178,
+    "iter_s": [],
+    "dynamo_frames_before": 0,
+    "dynamo_frames_after": 0,
+    "recompiled_in_window": false,
+    "peak_memory_allocated_gib": 0.65,
+    "peak_memory_reserved_gib": 7.951,
+    "startup_to_first_iteration_s": 22.79,
+    "process_wall_s": 28.83,
+    "fingerprint": {
+     "dataset_name": "MRIData-Stanford-Knee-3D-FSE",
+     "model_variant": "E2E-VarNet-12",
+     "num_cascades": 12,
+     "chans": 18,
+     "sens_chans": 8,
+     "batch_size": 8,
+     "warmup": 10,
+     "window": 20,
+     "repeats": 2,
+     "mode": "time",
+     "gpu_name": "NVIDIA A800-SXM4-80GB",
+     "gpu_uuid": "6821a2b0-b447-c317-e803-8bfe85df709c",
+     "torch": "2.8.0+cu128",
+     "cuda": "12.8",
+     "cudnn": 91002,
+     "python": "3.11.18",
+     "math_mode": {
+      "matmul.allow_tf32": false,
+      "cudnn.allow_tf32": true,
+      "float32_matmul_precision": "highest",
+      "cudnn.deterministic": false,
+      "cudnn.benchmark": false,
+      "deterministic_algorithms": false
+     },
+     "candidate_environment": {
+      "FASTMRI_OPT_CUDAGRAPH": "1",
+      "FASTMRI_OPT_CUDA_CONV3X3": "1",
+      "FASTMRI_OPT_CUDA_KSPACE": "1",
+      "FASTMRI_OPT_CUDA_SSIM": "1",
+      "FASTMRI_OPT_CUDA_UNET": "1",
+      "FASTMRI_OPT_CUDA_WEIGHT": "1",
+      "FASTMRI_OPT_DSENS_CHAIN": "1",
+      "FASTMRI_OPT_FP16": "1",
+      "FASTMRI_OPT_KSPACE": "1",
+      "FASTMRI_OPT_TRITON_IN": "1",
+      "FASTMRI_OPT_UNNORM_FFT": "1"
+     }
+    },
+    "window_ratio": 1.0001,
+    "window_ratio_vs_frozen": 0.0006
+   },
+   "ref_b": {
+    "status": "ok",
+    "mode": "time",
+    "window_s": [
+     8.950851,
+     8.954729
+    ],
+    "dl_wait_s": [
+     0.004593,
+     0.004828
+    ],
+    "total_s": 17.90558,
+    "iterations_timed": 40,
+    "s_per_iteration": 0.44764,
+    "iter_s": [],
+    "dynamo_frames_before": 0,
+    "dynamo_frames_after": 0,
+    "recompiled_in_window": false,
+    "peak_memory_allocated_gib": 18.46,
+    "peak_memory_reserved_gib": 19.129,
+    "startup_to_first_iteration_s": 2.96,
+    "process_wall_s": 24.89,
+    "fingerprint": {
+     "dataset_name": "MRIData-Stanford-Knee-3D-FSE",
+     "model_variant": "E2E-VarNet-12",
+     "num_cascades": 12,
+     "chans": 18,
+     "sens_chans": 8,
+     "batch_size": 8,
+     "warmup": 10,
+     "window": 20,
+     "repeats": 2,
+     "mode": "time",
+     "gpu_name": "NVIDIA A800-SXM4-80GB",
+     "gpu_uuid": "6821a2b0-b447-c317-e803-8bfe85df709c",
+     "torch": "2.8.0+cu128",
+     "cuda": "12.8",
+     "cudnn": 91002,
+     "python": "3.11.18",
+     "math_mode": {
+      "matmul.allow_tf32": false,
+      "cudnn.allow_tf32": true,
+      "float32_matmul_precision": "highest",
+      "cudnn.deterministic": false,
+      "cudnn.benchmark": false,
+      "deterministic_algorithms": false
+     },
+     "candidate_environment": {}
+    },
+    "window_ratio": 0.9996,
+    "window_ratio_vs_frozen": 0.0001
+   }
+  },
+  "fingerprint_diffs": {
+   "cand": [],
+   "ref_b": []
+  },
+  "problems": [],
+  "benefit": {
+   "speedup": 3.6287,
+   "speedup_bar": 1.02,
+   "peak_memory_allocated_gib": 0.65,
+   "reference_peak_memory_allocated_gib": 18.46,
+   "passed": true
+  }
+ },
+ "source_digest": "2365c0dbf8264dadb05080c1879cb280c29d49eb2fa2ea330eaaaf0d283116d8",
+ "inputs": [
+  {
+   "phase": "start",
+   "ok": true,
+   "checked": 5,
+   "mismatches": []
+  },
+  {
+   "phase": "end",
+   "ok": true,
+   "checked": 5,
+   "mismatches": []
+  }
+ ],
+ "cost": {
+  "gpu_seconds": 165.35,
+  "gpu_hours": 0.0459,
+  "gpu_runs": 5
+ },
+ "evaluator_sha256": "776ea7ca0e6bbfacf91db5d26a34dd33a419de33d122205e30ea1434af636728",
+ "finished": "2026-12-06T18:55:55"
+}

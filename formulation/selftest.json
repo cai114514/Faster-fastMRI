@@ -1,0 +1,170 @@
+{
+ "schema": "numerics-selftest@1",
+ "reference": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri/ws/task/records/ref",
+ "variant": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri_formulation/out/rec_tf32",
+ "thresholds_sha256": "6de3a77215624193c0645fc7a94a4c5da08373bd1852435687e928d751691cf1",
+ "target_tensor": "grad/adam#0/network.sens_net.norm_unet.unet.up_conv.3.0.layers.0.weight",
+ "results": [
+  {
+   "mutation": "unmodified_variant",
+   "expect": {
+    "status": "PASS"
+   },
+   "got": {
+    "status": "PASS",
+    "measured_tier": "N2",
+    "arbitrated": 0,
+    "unresolved": 0
+   },
+   "ok": true
+  },
+  {
+   "mutation": "gradient_beyond_gate",
+   "expect": {
+    "status": "INCORRECT"
+   },
+   "got": {
+    "status": "INCORRECT",
+    "measured_tier": "N2",
+    "arbitrated": 0,
+    "unresolved": 1
+   },
+   "ok": true
+  },
+  {
+   "mutation": "call_counter",
+   "expect": {
+    "status": "INCORRECT"
+   },
+   "got": {
+    "status": "INCORRECT",
+    "measured_tier": "N2",
+    "arbitrated": 0,
+    "unresolved": 0
+   },
+   "ok": true
+  },
+  {
+   "mutation": "rng_stream",
+   "expect": {
+    "status": "INCORRECT"
+   },
+   "got": {
+    "status": "INCORRECT",
+    "measured_tier": "N2",
+    "arbitrated": 0,
+    "unresolved": 0
+   },
+   "ok": true
+  },
+  {
+   "mutation": "invariant",
+   "expect": {
+    "status": "INCORRECT"
+   },
+   "got": {
+    "status": "INCORRECT",
+    "measured_tier": "N2",
+    "arbitrated": 0,
+    "unresolved": 0
+   },
+   "ok": true
+  },
+  {
+   "mutation": "phase",
+   "expect": {
+    "status": "INCORRECT"
+   },
+   "got": {
+    "status": "INCORRECT",
+    "measured_tier": "N2",
+    "arbitrated": 0,
+    "unresolved": 0
+   },
+   "ok": true
+  },
+  {
+   "mutation": "nan_loss",
+   "expect": {
+    "status": "INCORRECT"
+   },
+   "got": {
+    "status": "INCORRECT",
+    "measured_tier": "N2",
+    "arbitrated": 0,
+    "unresolved": 0
+   },
+   "ok": true
+  },
+  {
+   "mutation": "missing_tensor",
+   "expect": {
+    "status": "ERROR"
+   },
+   "got": {
+    "status": "ERROR",
+    "measured_tier": "N2",
+    "arbitrated": 0,
+    "unresolved": 0
+   },
+   "ok": true
+  },
+  {
+   "mutation": "dtype_change",
+   "expect": {
+    "measured_tier": "N2"
+   },
+   "got": {
+    "status": "PASS",
+    "measured_tier": "N2",
+    "arbitrated": 0,
+    "unresolved": 0
+   },
+   "ok": true
+  },
+  {
+   "mutation": "cross_rank_pattern",
+   "expect": {
+    "status": "INCORRECT"
+   },
+   "got": {
+    "status": "INCORRECT",
+    "measured_tier": "N2",
+    "arbitrated": 0,
+    "unresolved": 0
+   },
+   "ok": true
+  },
+  {
+   "mutation": "arbitration_resolves",
+   "expect": {
+    "status": "PASS",
+    "arbitrated": 1,
+    "unresolved": 0
+   },
+   "got": {
+    "status": "PASS",
+    "measured_tier": "N2",
+    "arbitrated": 1,
+    "unresolved": 0
+   },
+   "ok": true
+  },
+  {
+   "mutation": "arbitration_rejects",
+   "expect": {
+    "status": "INCORRECT",
+    "arbitrated": 1,
+    "unresolved": 1
+   },
+   "got": {
+    "status": "INCORRECT",
+    "measured_tier": "N2",
+    "arbitrated": 1,
+    "unresolved": 1
+   },
+   "ok": true
+  }
+ ],
+ "ok": true
+}
