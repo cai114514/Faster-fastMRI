@@ -88,8 +88,18 @@ Full experiment log, profiling breakdowns, and rejected experiments: [`WORK_LOG.
 | `step_delta_norm_late` | `3.27e-3` | `-6.63e-5` | `-0.020σ` | `within` |
 | `param_shift_late` | `2.38e-2` | `-3.07e-3` | `-0.129σ` | `within` |
 
-### 3. End-to-End 5-Epoch Validation (`results/e2e_summary.json`)
-*(5-epoch sandwich validation `ref_a → opt → ref_b` in progress on 1× A800-80GB; will be populated before publication.)*
+### 3. End-to-End 5-Epoch Sandwich Validation ([`results/e2e_summary.json`](results/e2e_summary.json))
+Full 5-epoch training (`560 steps/epoch × 5 = 2,800 steps` over all 14 official training volumes / 4,480 slices of `MRIData-Stanford-Knee-3D-FSE`, `batch_size = 8`, `Adam(lr=3e-4)` + `StepLR(40, 0.1)`, `SSIMLoss(win_size=7)`) on 1× A800-80GB in a single-GPU sandwich (`ref_a → opt → ref_b`, each arm in an isolated process with cold compile caches). Every final checkpoint is saved as a standard FP32 `state_dict` and evaluated in a clean subprocess with **all `FASTMRI_OPT_*` flags OFF** via unmodified upstream FP32 `VarNet` (`91f2df47`) on the official validation split (2 volumes / 640 slices, deterministic `4×` equispaced mask, `fastmri.evaluate` 3D volume metrics):
+
+| Arm | Seed | Total 5-ep Wall | Steady Epoch (`ep 1–4`) | Peak Reserved Mem | Final Train SSIMLoss | Upstream Val SSIM | Upstream Val PSNR | Upstream Val NMSE | Upstream Val SSIMLoss |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `zero_filled` (IFFT RSS) | — | — | — | — | — | `0.8989` | `38.08 dB` | `0.04881` | `0.22025` |
+| `ref_a` (upstream FP32) | 42 | `1267.0s` | `254.13s` (`453.8 ms/it`) | `19.600 GiB` | `0.11710` | `0.9745` | `44.60 dB` | `0.01087` | `0.10233` |
+| `ref_b` (upstream FP32) | 43 | `1268.5s` | `254.35s` (`454.2 ms/it`) | `19.600 GiB` | `0.11685` | `0.9749` | `44.62 dB` | `0.01083` | `0.10180` |
+| **`opt` (`configs/r6_all.json`)** | **42** | **`367.9s` (`3.45×`)** | **`69.22s` (`3.67×`, `123.6 ms/it`)** | **`7.951 GiB` (`−59.4%`)** | **`0.11725`** | **`0.9754`** | **`44.70 dB`** | **`0.01064`** | **`0.10119`** |
+
+- **End-to-end speedup & memory parity**: Steady-state (`ep 1–4`) E2E speedup is **`3.6727×`** (`254.24s → 69.22s/epoch`, ref spread `0.086%`, tightly matching the frozen judge's `3.6287×`), and full 5-epoch wall-clock speedup including cold CUDA extension compilation & CUDA Graph capture (`22.0s`) is **`3.4457×`** (`1267.8s → 367.9s`). Peak reserved VRAM drops **`−59.4%`** (`19.600 → 7.951 GiB`; peak allocated `18.461 → 7.208 GiB`, `−61.0%`).
+- **Reconstruction quality parity**: Evaluated strictly through the unmodified upstream FP32 model, `opt` matches/slightly edges both upstream FP32 reference seeds across every metric (`Val SSIM 0.9754` vs `0.9745 / 0.9749`, `PSNR 44.70 dB` vs `44.60 / 44.62 dB`, `NMSE 0.01064` vs `0.01087 / 0.01083`).
 
 ---
 

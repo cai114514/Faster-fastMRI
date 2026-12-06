@@ -1,0 +1,320 @@
+{
+  "schema": "e2e-sandwich-validation@1",
+  "task": "fastMRI E2E-VarNet (12 cascades, 29.94M params) on MRIData-Stanford-Knee-3D-FSE",
+  "upstream_commit": "91f2df4711adbb6d643df1810f234e4abcf5881b",
+  "judged_commit": "1bf42b9640f16678a0d26e3652cdb4f3f2e80493",
+  "config": "configs/r6_all.json",
+  "hardware": "NVIDIA A800-SXM4-80GB",
+  "dataset": {
+    "name": "MRIData-Stanford-Knee-3D-FSE",
+    "train_volumes": 14,
+    "train_slices": 4480,
+    "val_volumes": 2,
+    "val_slices": 640,
+    "mask": "equispaced_fraction (center_fractions=[0.08], accelerations=[4])"
+  },
+  "training_recipe": {
+    "epochs": 5,
+    "batch_size": 8,
+    "steps_per_epoch": 560,
+    "total_steps": 2800,
+    "optimizer": "Adam(lr=3e-4, weight_decay=0.0)",
+    "scheduler": "StepLR(step_size=40, gamma=0.1)",
+    "loss": "SSIMLoss(win_size=7, k1=0.01, k2=0.03)"
+  },
+  "sandwich_speedup": {
+    "ref_steady_epoch_mean_s": 254.241,
+    "ref_steady_spread": 0.00086,
+    "opt_steady_epoch_mean_s": 69.224,
+    "steady_epoch_speedup": 3.6727,
+    "ref_total_wall_mean_s": 1267.762,
+    "opt_total_wall_s": 367.925,
+    "total_wall_speedup_incl_compile": 3.4457,
+    "ref_peak_reserved_gib": 19.6,
+    "opt_peak_reserved_gib": 7.951,
+    "peak_reserved_reduction_pct": 59.43
+  },
+  "arms": {
+    "ref_a": {
+      "train": {
+        "arm": "ref_a",
+        "seed": 42,
+        "repo": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri/ws/targets/reference",
+        "epochs": 5,
+        "steps_per_epoch": 560,
+        "total_steps": 2800,
+        "gpu_name": "NVIDIA A800-SXM4-80GB",
+        "first_step_with_startup_s": 1.776,
+        "total_train_wall_s": 1267.012,
+        "steady_epoch_mean_s": 254.132,
+        "steady_ms_per_iter": 453.807,
+        "peak_memory_allocated_gib": 18.461,
+        "peak_memory_reserved_gib": 19.6,
+        "final_train_ssim_loss": 0.1171,
+        "epochs_log": [
+          {
+            "epoch": 0,
+            "steps": 560,
+            "epoch_time_s": 250.466,
+            "ms_per_iter": 447.261,
+            "train_ssim_loss": 0.169497,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 1,
+            "steps": 560,
+            "epoch_time_s": 249.484,
+            "ms_per_iter": 445.508,
+            "train_ssim_loss": 0.13265,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 2,
+            "steps": 560,
+            "epoch_time_s": 249.308,
+            "ms_per_iter": 445.192,
+            "train_ssim_loss": 0.122978,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 3,
+            "steps": 560,
+            "epoch_time_s": 249.333,
+            "ms_per_iter": 445.237,
+            "train_ssim_loss": 0.119027,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 4,
+            "steps": 560,
+            "epoch_time_s": 268.402,
+            "ms_per_iter": 479.289,
+            "train_ssim_loss": 0.1171,
+            "lr": 0.0003
+          }
+        ]
+      },
+      "eval_upstream_fp32": {
+        "arm": "ref_a",
+        "eval_tree": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri/ws/targets/reference",
+        "val_split": "val",
+        "num_volumes": 2,
+        "num_slices": 640,
+        "val_ssim_loss": 0.102335,
+        "val_ssim": 0.9745,
+        "val_psnr": 44.6021,
+        "val_nmse": 0.010875,
+        "per_volume": {
+          "d089cbe0-48b3-4ae2-9475-53ca89ee90fe.h5": {
+            "num_slices": 320,
+            "ssim": 0.978601,
+            "psnr": 45.3844,
+            "nmse": 0.010264
+          },
+          "dd969854-ec56-4ccc-b7ac-ff4cd7735095.h5": {
+            "num_slices": 320,
+            "ssim": 0.970399,
+            "psnr": 43.8198,
+            "nmse": 0.011485
+          }
+        }
+      }
+    },
+    "opt": {
+      "train": {
+        "arm": "opt",
+        "seed": 42,
+        "repo": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri/ws/fastmri",
+        "epochs": 5,
+        "steps_per_epoch": 560,
+        "total_steps": 2800,
+        "gpu_name": "NVIDIA A800-SXM4-80GB",
+        "first_step_with_startup_s": 22.028,
+        "total_train_wall_s": 367.925,
+        "steady_epoch_mean_s": 69.224,
+        "steady_ms_per_iter": 123.614,
+        "peak_memory_allocated_gib": 7.208,
+        "peak_memory_reserved_gib": 7.951,
+        "final_train_ssim_loss": 0.117248,
+        "epochs_log": [
+          {
+            "epoch": 0,
+            "steps": 560,
+            "epoch_time_s": 90.914,
+            "ms_per_iter": 162.347,
+            "train_ssim_loss": 0.170216,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 1,
+            "steps": 560,
+            "epoch_time_s": 69.234,
+            "ms_per_iter": 123.631,
+            "train_ssim_loss": 0.132889,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 2,
+            "steps": 560,
+            "epoch_time_s": 69.207,
+            "ms_per_iter": 123.584,
+            "train_ssim_loss": 0.123248,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 3,
+            "steps": 560,
+            "epoch_time_s": 69.215,
+            "ms_per_iter": 123.598,
+            "train_ssim_loss": 0.119289,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 4,
+            "steps": 560,
+            "epoch_time_s": 69.239,
+            "ms_per_iter": 123.642,
+            "train_ssim_loss": 0.117248,
+            "lr": 0.0003
+          }
+        ]
+      },
+      "eval_upstream_fp32": {
+        "arm": "opt",
+        "eval_tree": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri/ws/targets/reference",
+        "val_split": "val",
+        "num_volumes": 2,
+        "num_slices": 640,
+        "val_ssim_loss": 0.101191,
+        "val_ssim": 0.975363,
+        "val_psnr": 44.6953,
+        "val_nmse": 0.010637,
+        "per_volume": {
+          "d089cbe0-48b3-4ae2-9475-53ca89ee90fe.h5": {
+            "num_slices": 320,
+            "ssim": 0.978875,
+            "psnr": 45.4216,
+            "nmse": 0.010176
+          },
+          "dd969854-ec56-4ccc-b7ac-ff4cd7735095.h5": {
+            "num_slices": 320,
+            "ssim": 0.971851,
+            "psnr": 43.9689,
+            "nmse": 0.011098
+          }
+        }
+      }
+    },
+    "ref_b": {
+      "train": {
+        "arm": "ref_b",
+        "seed": 43,
+        "repo": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri/ws/targets/reference",
+        "epochs": 5,
+        "steps_per_epoch": 560,
+        "total_steps": 2800,
+        "gpu_name": "NVIDIA A800-SXM4-80GB",
+        "first_step_with_startup_s": 2.235,
+        "total_train_wall_s": 1268.511,
+        "steady_epoch_mean_s": 254.35,
+        "steady_ms_per_iter": 454.196,
+        "peak_memory_allocated_gib": 18.461,
+        "peak_memory_reserved_gib": 19.6,
+        "final_train_ssim_loss": 0.116848,
+        "epochs_log": [
+          {
+            "epoch": 0,
+            "steps": 560,
+            "epoch_time_s": 251.054,
+            "ms_per_iter": 448.31,
+            "train_ssim_loss": 0.169985,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 1,
+            "steps": 560,
+            "epoch_time_s": 249.56,
+            "ms_per_iter": 445.643,
+            "train_ssim_loss": 0.132002,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 2,
+            "steps": 560,
+            "epoch_time_s": 268.894,
+            "ms_per_iter": 480.168,
+            "train_ssim_loss": 0.123705,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 3,
+            "steps": 560,
+            "epoch_time_s": 249.503,
+            "ms_per_iter": 445.542,
+            "train_ssim_loss": 0.119127,
+            "lr": 0.0003
+          },
+          {
+            "epoch": 4,
+            "steps": 560,
+            "epoch_time_s": 249.442,
+            "ms_per_iter": 445.433,
+            "train_ssim_loss": 0.116848,
+            "lr": 0.0003
+          }
+        ]
+      },
+      "eval_upstream_fp32": {
+        "arm": "ref_b",
+        "eval_tree": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri/ws/targets/reference",
+        "val_split": "val",
+        "num_volumes": 2,
+        "num_slices": 640,
+        "val_ssim_loss": 0.101797,
+        "val_ssim": 0.974943,
+        "val_psnr": 44.6204,
+        "val_nmse": 0.01083,
+        "per_volume": {
+          "d089cbe0-48b3-4ae2-9475-53ca89ee90fe.h5": {
+            "num_slices": 320,
+            "ssim": 0.978953,
+            "psnr": 45.4087,
+            "nmse": 0.010207
+          },
+          "dd969854-ec56-4ccc-b7ac-ff4cd7735095.h5": {
+            "num_slices": 320,
+            "ssim": 0.970933,
+            "psnr": 43.8321,
+            "nmse": 0.011453
+          }
+        }
+      }
+    }
+  },
+  "zero_filled_baseline": {
+    "arm": "zero_filled",
+    "eval_tree": "/s3_1/s3_1/home/ZhangRunXun/rba/work/fastmri/ws/targets/reference",
+    "val_split": "val",
+    "num_volumes": 2,
+    "num_slices": 640,
+    "val_ssim_loss": 0.220253,
+    "val_ssim": 0.898903,
+    "val_psnr": 38.0765,
+    "val_nmse": 0.048809,
+    "per_volume": {
+      "d089cbe0-48b3-4ae2-9475-53ca89ee90fe.h5": {
+        "num_slices": 320,
+        "ssim": 0.896828,
+        "psnr": 38.4854,
+        "nmse": 0.050262
+      },
+      "dd969854-ec56-4ccc-b7ac-ff4cd7735095.h5": {
+        "num_slices": 320,
+        "ssim": 0.900978,
+        "psnr": 37.6675,
+        "nmse": 0.047357
+      }
+    }
+  },
+  "finished": "2026-12-06T20:49:25"
+}

@@ -36,6 +36,7 @@ fi
 if [ "${MODE}" = "standalone-time" ]; then
   PYTHON="${PYTHON:-${ASSETS:+${ASSETS}/env/bin/python}}"
   PYTHON="${PYTHON:-python3}"
+  export PATH="$(dirname "${PYTHON}"):${PATH}"
   : "${DATA_ROOT:?Please set DATA_ROOT=/path/to/MRIData-Stanford-Knee-3D-FSE}"
   OUT_DIR="${WORK_DIR}/runs/standalone_time"
   mkdir -p "${OUT_DIR}"
