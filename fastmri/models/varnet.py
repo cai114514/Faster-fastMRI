@@ -33,6 +33,17 @@ def _get_checkerboard_sign(h: int, w: int, device: torch.device, dtype: torch.dt
     return sign
 
 
+class _ScaleBwdFn(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x: torch.Tensor, scale: float):
+        ctx.scale = scale
+        return x
+
+    @staticmethod
+    def backward(ctx, grad_out: torch.Tensor):
+        return grad_out * ctx.scale, None
+
+
 class NormUnet(nn.Module):
     """
     Normalized U-Net model.
@@ -160,10 +171,19 @@ class NormUnet(nn.Module):
                 h_pad = [math.floor((h_mult - h) / 2), math.ceil((h_mult - h) / 2)]
                 x_norm = F.pad(x_norm, (0, 0, w_pad[0], w_pad[1], h_pad[0], h_pad[1]))
 
-            act_dtype = torch.bfloat16 if opt_config.opt_bf16() else x_norm.dtype
+            if opt_config.opt_fp16():
+                act_dtype = torch.float16
+            elif opt_config.opt_bf16():
+                act_dtype = torch.bfloat16
+            else:
+                act_dtype = x_norm.dtype
             # Pad channel dim 2 -> 8 in NHWC (last dim) and permute to channels_last (N, 8, H, W)
             x_in = F.pad(x_norm.to(act_dtype), (0, 6)).permute(0, 3, 1, 2)
+            if act_dtype == torch.float16:
+                x_in = _ScaleBwdFn.apply(x_in, 1.0 / 8192.0)
             x_out = self.unet.forward_triton_nhwc(x_in)
+            if act_dtype == torch.float16:
+                x_out = _ScaleBwdFn.apply(x_out, 8192.0)
             x_out = x_out.permute(0, 2, 3, 1).float()
 
             if need_pad:
@@ -191,8 +211,9 @@ class NormUnet(nn.Module):
             h_pad = [math.floor((h_mult - h) / 2), math.ceil((h_mult - h) / 2)]
             x = F.pad(x, w_pad + h_pad)
 
-        if opt_config.opt_bf16() and x.is_cuda:
-            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+        if (opt_config.opt_bf16() or opt_config.opt_fp16()) and x.is_cuda:
+            amp_dt = torch.float16 if opt_config.opt_fp16() else torch.bfloat16
+            with torch.amp.autocast("cuda", dtype=amp_dt):
                 x = self.unet(x)
             x = x.float()
         else:
@@ -423,10 +444,12 @@ class VarNet(nn.Module):
         ) * sign
 
         b, c, h, w = ref_kspace_t.shape
+        use_lowp = opt_config.opt_bf16() or opt_config.opt_fp16()
+        is_fp16 = opt_config.opt_fp16()
         use_cuda_ks = (
             opt_config.opt_cuda_kspace()
             and opt_config.opt_cuda_unet()
-            and opt_config.opt_bf16()
+            and use_lowp
             and ref_kspace_t.is_cuda
             and (h % 16 == 0)
             and (w % 16 == 0)
@@ -451,14 +474,14 @@ class VarNet(nn.Module):
 
             sens_kspace_t = ref_kspace_t * center_mask_u if center_mask_u is not None else ref_kspace_t
             images_c = torch.fft.ifftn(sens_kspace_t, dim=(-2, -1), norm=ifft_norm).reshape(b * c, h, w)
-            x_in_s, mean_s, std_s = cuda_complex_norm_pad8_nograd(images_c, fft_scale)
+            x_in_s, mean_s, std_s = cuda_complex_norm_pad8_nograd(images_c, fft_scale, is_fp16)
             x_out_s = self.sens_net.norm_unet.unet.forward_triton_nhwc(x_in_s)
             sens_maps_c = cuda_sens_unnorm_rss_div(x_out_s, mean_s, std_s, b, c)
 
             kspace_pred_t = ref_kspace_t
             for cascade in self.cascades:
                 img_c = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm=ifft_norm)
-                x_in, mean_c, std_c = cuda_sens_reduce_norm_pad8(img_c, sens_maps_c, fft_scale)
+                x_in, mean_c, std_c = cuda_sens_reduce_norm_pad8(img_c, sens_maps_c, fft_scale, is_fp16)
                 x_out = cascade.model.unet.forward_triton_nhwc(x_in)
                 exp_c = cuda_unnorm_sens_expand(x_out, mean_c, std_c, sens_maps_c, fft_scale)
                 model_term = torch.fft.fftn(exp_c, dim=(-2, -1), norm=fft_norm)

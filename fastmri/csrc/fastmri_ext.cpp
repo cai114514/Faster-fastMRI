@@ -5,23 +5,25 @@
 #include <algorithm>
 
 extern "C" {
-void launch_nhwc_in_lrelu_fwd(const void*, void*, float*, float*, float*, float*, int, int, int, int, int, float, float, cudaStream_t);
-void launch_nhwc_in_lrelu_bwd(const void*, const void*, const float*, void*, float*, float*, int, int, int, int, int, float, cudaStream_t);
-void launch_nhwc_conv1x1_out2_fwd(const void*, const float*, const float*, void*, int, int, cudaStream_t);
-void launch_nhwc_conv1x1_out2_bwd(const void*, const float*, const void*, void*, float*, float*, int, int, int, cudaStream_t);
-void launch_nhwc_avgpool2x2_fwd(const void*, void*, int, int, int, int, int, int, cudaStream_t);
-void launch_nhwc_avgpool2x2_bwd(const void*, void*, int, int, int, int, int, int, cudaStream_t);
+void launch_nhwc_in_lrelu_fwd(const void*, void*, float*, float*, float*, float*, int, int, int, int, int, float, float, bool, cudaStream_t);
+void launch_nhwc_in_lrelu_bwd(const void*, const void*, const float*, void*, float*, float*, int, int, int, int, int, float, bool, cudaStream_t);
+void launch_nhwc_conv1x1_out2_fwd(const void*, const float*, const float*, void*, int, int, int, bool, cudaStream_t);
+void launch_nhwc_conv1x1_out2_bwd(const void*, const float*, const void*, void*, float*, float*, int, int, int, int, bool, cudaStream_t);
+void launch_nhwc_avgpool2x2_fwd(const void*, void*, int, int, int, int, int, int, int, bool, cudaStream_t);
+void launch_nhwc_avgpool2x2_bwd(const void*, void*, int, int, int, int, int, int, int, bool, cudaStream_t);
 void launch_nhwc_cat_pad_fwd(const void*, const void*, void*, int, int, int, int, int, int, cudaStream_t);
 void launch_nhwc_cat_pad_bwd(const void*, void*, void*, int, int, int, int, int, int, cudaStream_t);
-void launch_sens_reduce_norm_pad8_fwd(const void*, const void*, void*, void*, float*, float*, float*, float*, float*, int, int, int, int, float, cudaStream_t);
-void launch_sens_reduce_norm_pad8_bwd(const void*, const void*, const void*, const void*, const float*, const float*, const float*, const float*, float*, void*, void*, int, int, int, int, float, cudaStream_t);
-void launch_unnorm_sens_expand_fwd(const void*, const float*, const float*, const void*, void*, int, int, int, float, cudaStream_t);
-void launch_unnorm_sens_expand_bwd(const void*, const float*, const float*, const void*, const void*, void*, void*, float*, int, int, int, int, float, cudaStream_t);
+void launch_conv3x3_ci2_fwd(const void*, const float*, void*, int, int, int, int, int, bool, cudaStream_t);
+void launch_conv3x3_ci2_bwd(const void*, const float*, const void*, void*, float*, int, int, int, int, int, int, bool, bool, cudaStream_t);
+void launch_sens_reduce_norm_pad8_fwd(const void*, const void*, void*, void*, float*, float*, float*, float*, float*, int, int, int, int, float, bool, cudaStream_t);
+void launch_sens_reduce_norm_pad8_bwd(const void*, const void*, const void*, const void*, const float*, const float*, const float*, const float*, float*, void*, void*, int, int, int, int, float, bool, cudaStream_t);
+void launch_unnorm_sens_expand_fwd(const void*, const float*, const float*, const void*, void*, int, int, int, float, bool, cudaStream_t);
+void launch_unnorm_sens_expand_bwd(const void*, const float*, const float*, const void*, const void*, void*, void*, float*, int, int, int, int, float, bool, cudaStream_t);
 void launch_dc_update_fwd(const void*, const void*, const void*, const float*, const float*, void*, int, int, int, int, cudaStream_t);
 void launch_dc_update_bwd(const void*, const void*, const void*, const float*, const float*, void*, void*, float*, int, int, int, int, int, cudaStream_t);
-void launch_complex_norm_pad8_fwd(const void*, void*, float*, float*, float*, float*, float*, int, int, int, float, cudaStream_t);
-void launch_sens_unnorm_rss_div_fwd(const void*, const float*, const float*, void*, float*, int, int, int, cudaStream_t);
-void launch_sens_unnorm_rss_div_bwd(const void*, const float*, const void*, const float*, void*, int, int, int, cudaStream_t);
+void launch_complex_norm_pad8_fwd(const void*, void*, float*, float*, float*, float*, float*, int, int, int, float, bool, cudaStream_t);
+void launch_sens_unnorm_rss_div_fwd(const void*, const float*, const float*, void*, float*, int, int, int, bool, cudaStream_t);
+void launch_sens_unnorm_rss_div_bwd(const void*, const float*, const void*, const float*, void*, int, int, int, bool, cudaStream_t);
 void launch_final_rss_fwd(const void*, float*, int, int, int, float, cudaStream_t);
 void launch_final_rss_bwd(const void*, const float*, const float*, void*, int, int, int, float, cudaStream_t);
 void launch_ssim7_fwd(const float*, const float*, const float*, float*, float*, float*, int, int, int, float, float, float, cudaStream_t);
@@ -39,6 +41,7 @@ static int pick_num_s(int N, int HW) {
 std::vector<torch::Tensor> nhwc_in_lrelu_fwd(torch::Tensor x, int64_t c_real, double eps, double neg_slope) {
     const at::cuda::OptionalCUDAGuard guard(x.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (x.scalar_type() == torch::kHalf);
     int N = x.size(0), C_pad = x.size(1), H = x.size(2), W = x.size(3);
     int HW = H * W, C_vec = C_pad / 8;
     int num_s = pick_num_s(N, HW);
@@ -49,13 +52,14 @@ std::vector<torch::Tensor> nhwc_in_lrelu_fwd(torch::Tensor x, int64_t c_real, do
     auto p_cnt = torch::empty({N, num_s}, x.options().dtype(torch::kFloat32));
     launch_nhwc_in_lrelu_fwd(x.data_ptr(), y.data_ptr(), rstd.data_ptr<float>(),
         p_mu.data_ptr<float>(), p_m2.data_ptr<float>(), p_cnt.data_ptr<float>(),
-        N, HW, C_vec, (int)c_real, num_s, (float)eps, (float)neg_slope, stream);
+        N, HW, C_vec, (int)c_real, num_s, (float)eps, (float)neg_slope, is_fp16, stream);
     return {y, rstd};
 }
 
 torch::Tensor nhwc_in_lrelu_bwd(torch::Tensor y, torch::Tensor dy, torch::Tensor rstd, int64_t c_real, double neg_slope) {
     const at::cuda::OptionalCUDAGuard guard(y.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (y.scalar_type() == torch::kHalf);
     int N = y.size(0), C_pad = y.size(1), H = y.size(2), W = y.size(3);
     int HW = H * W, C_vec = C_pad / 8;
     int num_s = pick_num_s(N, HW);
@@ -63,48 +67,58 @@ torch::Tensor nhwc_in_lrelu_bwd(torch::Tensor y, torch::Tensor dy, torch::Tensor
     auto p_dz  = torch::empty({N, num_s, C_pad}, y.options().dtype(torch::kFloat32));
     auto p_dzz = torch::empty({N, num_s, C_pad}, y.options().dtype(torch::kFloat32));
     launch_nhwc_in_lrelu_bwd(y.data_ptr(), dy.data_ptr(), rstd.data_ptr<float>(), dx.data_ptr(),
-        p_dz.data_ptr<float>(), p_dzz.data_ptr<float>(), N, HW, C_vec, (int)c_real, num_s, (float)neg_slope, stream);
+        p_dz.data_ptr<float>(), p_dzz.data_ptr<float>(), N, HW, C_vec, (int)c_real, num_s, (float)neg_slope, is_fp16, stream);
     return dx;
 }
 
-torch::Tensor nhwc_conv1x1_out2_fwd(torch::Tensor x, torch::Tensor w_pad_f32, torch::Tensor b_f32) {
+torch::Tensor nhwc_conv1x1_out2_fwd(torch::Tensor x, torch::Tensor w_pad_f32, torch::Tensor b_f32, int64_t c_real) {
     const at::cuda::OptionalCUDAGuard guard(x.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (x.scalar_type() == torch::kHalf);
     int N = x.size(0), C_pad = x.size(1), H = x.size(2), W = x.size(3);
     auto y = torch::empty({N, 2, H, W}, x.options().memory_format(torch::MemoryFormat::ChannelsLast));
     launch_nhwc_conv1x1_out2_fwd(x.data_ptr(), w_pad_f32.data_ptr<float>(), b_f32.data_ptr<float>(),
-        y.data_ptr(), N * H * W, C_pad / 8, stream);
+        y.data_ptr(), N * H * W, C_pad / 8, (int)c_real, is_fp16, stream);
     return y;
 }
 
-std::vector<torch::Tensor> nhwc_conv1x1_out2_bwd(torch::Tensor x, torch::Tensor w_pad_f32, torch::Tensor dy) {
+std::vector<torch::Tensor> nhwc_conv1x1_out2_bwd(torch::Tensor x, torch::Tensor w_pad_f32, torch::Tensor dy, int64_t c_real) {
     const at::cuda::OptionalCUDAGuard guard(x.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (x.scalar_type() == torch::kHalf);
     int N = x.size(0), C_pad = x.size(1), H = x.size(2), W = x.size(3);
     int num_blocks = 216;
     auto dx = torch::empty_like(x, torch::MemoryFormat::ChannelsLast);
     auto pw = torch::empty({num_blocks, 2, C_pad}, x.options().dtype(torch::kFloat32));
     auto pb = torch::empty({num_blocks, 2}, x.options().dtype(torch::kFloat32));
     launch_nhwc_conv1x1_out2_bwd(x.data_ptr(), w_pad_f32.data_ptr<float>(), dy.data_ptr(), dx.data_ptr(),
-        pw.data_ptr<float>(), pb.data_ptr<float>(), N * H * W, C_pad / 8, num_blocks, stream);
-    return {dx, pw.sum(0), pb.sum(0)};
+        pw.data_ptr<float>(), pb.data_ptr<float>(), N * H * W, C_pad / 8, (int)c_real, num_blocks, is_fp16, stream);
+    auto dw = pw.sum(0);
+    auto db = pb.sum(0);
+    if (is_fp16) {
+        dw.mul_(1.0f / 8192.0f);
+        db.mul_(1.0f / 8192.0f);
+    }
+    return {dx, dw, db};
 }
 
-torch::Tensor nhwc_avgpool2x2_fwd(torch::Tensor x) {
+torch::Tensor nhwc_avgpool2x2_fwd(torch::Tensor x, int64_t c_real) {
     const at::cuda::OptionalCUDAGuard guard(x.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (x.scalar_type() == torch::kHalf);
     int N = x.size(0), C_pad = x.size(1), H = x.size(2), W = x.size(3);
     auto y = torch::empty({N, C_pad, H / 2, W / 2}, x.options().memory_format(torch::MemoryFormat::ChannelsLast));
-    launch_nhwc_avgpool2x2_fwd(x.data_ptr(), y.data_ptr(), N, H, W, H / 2, W / 2, C_pad / 8, stream);
+    launch_nhwc_avgpool2x2_fwd(x.data_ptr(), y.data_ptr(), N, H, W, H / 2, W / 2, C_pad / 8, (int)c_real, is_fp16, stream);
     return y;
 }
 
-torch::Tensor nhwc_avgpool2x2_bwd(torch::Tensor dy) {
+torch::Tensor nhwc_avgpool2x2_bwd(torch::Tensor dy, int64_t c_real) {
     const at::cuda::OptionalCUDAGuard guard(dy.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (dy.scalar_type() == torch::kHalf);
     int N = dy.size(0), C_pad = dy.size(1), Ho = dy.size(2), Wo = dy.size(3);
     auto dx = torch::empty({N, C_pad, Ho * 2, Wo * 2}, dy.options().memory_format(torch::MemoryFormat::ChannelsLast));
-    launch_nhwc_avgpool2x2_bwd(dy.data_ptr(), dx.data_ptr(), N, Ho * 2, Wo * 2, Ho, Wo, C_pad / 8, stream);
+    launch_nhwc_avgpool2x2_bwd(dy.data_ptr(), dx.data_ptr(), N, Ho * 2, Wo * 2, Ho, Wo, C_pad / 8, (int)c_real, is_fp16, stream);
     return dx;
 }
 
@@ -129,14 +143,55 @@ std::vector<torch::Tensor> nhwc_cat_pad_bwd(torch::Tensor do_t, int64_t ca_pad, 
     return {da, db};
 }
 
-std::vector<torch::Tensor> sens_reduce_norm_pad8_fwd(torch::Tensor img_c, torch::Tensor sens_c, double scale) {
+torch::Tensor conv3x3_ci2_fwd(torch::Tensor x, torch::Tensor w, int64_t co_pad) {
+    const at::cuda::OptionalCUDAGuard guard(x.device());
+    auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (x.scalar_type() == torch::kHalf);
+    int B = x.size(0), H = x.size(2), W = x.size(3);
+    int co_real = w.size(0);
+    // w: [co_real, 2, 3, 3] -> [9, 2, co_real]
+    auto wf = w.to(torch::kFloat32).reshape({co_real, 2, 9}).permute({2, 1, 0}).contiguous();
+    auto y = torch::empty({B, co_pad, H, W}, x.options().memory_format(torch::MemoryFormat::ChannelsLast));
+    launch_conv3x3_ci2_fwd(x.data_ptr(), wf.data_ptr<float>(), y.data_ptr(), B, H, W, co_real, (int)co_pad, is_fp16, stream);
+    return y;
+}
+
+std::vector<torch::Tensor> conv3x3_ci2_bwd(torch::Tensor x, torch::Tensor w, torch::Tensor dy, int64_t co_pad, bool need_dx) {
+    const at::cuda::OptionalCUDAGuard guard(x.device());
+    auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (x.scalar_type() == torch::kHalf);
+    int B = x.size(0), H = x.size(2), W = x.size(3);
+    int co_real = w.size(0);
+    torch::Tensor dx, wft;
+    if (need_dx) {
+        wft = w.to(torch::kFloat32).flip({2, 3}).reshape({co_real, 2, 9}).permute({2, 0, 1}).contiguous();
+        dx = torch::empty_like(x, torch::MemoryFormat::ChannelsLast);
+    } else {
+        wft = torch::empty({0}, w.options().dtype(torch::kFloat32));
+        dx = torch::empty({0}, x.options());
+    }
+    int num_hs = (B >= 32) ? 4 : 27; // 64*4=256 or 8*27=216 blocks!
+    auto p_dw = torch::empty({B * num_hs, co_real, 2, 9}, w.options().dtype(torch::kFloat32));
+    launch_conv3x3_ci2_bwd(x.data_ptr(), need_dx ? wft.data_ptr<float>() : nullptr,
+        dy.data_ptr(), need_dx ? dx.data_ptr() : nullptr, p_dw.data_ptr<float>(),
+        B, H, W, co_real, (int)co_pad, num_hs, need_dx, is_fp16, stream);
+    auto dw = p_dw.sum(0);
+    if (is_fp16) {
+        dw.mul_(1.0f / 8192.0f);
+    }
+    dw = dw.view({co_real, 2, 3, 3}).to(w.dtype());
+    return {dx, dw};
+}
+
+std::vector<torch::Tensor> sens_reduce_norm_pad8_fwd(torch::Tensor img_c, torch::Tensor sens_c, double scale, bool is_fp16) {
     const at::cuda::OptionalCUDAGuard guard(img_c.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
     int B = img_c.size(0), C = img_c.size(1), H = img_c.size(2), W = img_c.size(3);
     int HW = H * W;
     int num_s = pick_num_s(B, HW);
+    auto dt = is_fp16 ? torch::kHalf : torch::kBFloat16;
     auto red_c = torch::empty({B, H, W}, img_c.options());
-    auto x_in  = torch::empty({B, 8, H, W}, img_c.options().dtype(torch::kBFloat16).memory_format(torch::MemoryFormat::ChannelsLast));
+    auto x_in  = torch::empty({B, 8, H, W}, img_c.options().dtype(dt).memory_format(torch::MemoryFormat::ChannelsLast));
     auto mean  = torch::empty({B, 2}, img_c.options().dtype(torch::kFloat32));
     auto st    = torch::empty({B, 2}, img_c.options().dtype(torch::kFloat32));
     auto p_mu  = torch::empty({B, num_s, 2}, img_c.options().dtype(torch::kFloat32));
@@ -144,7 +199,7 @@ std::vector<torch::Tensor> sens_reduce_norm_pad8_fwd(torch::Tensor img_c, torch:
     auto p_cnt = torch::empty({B, num_s}, img_c.options().dtype(torch::kFloat32));
     launch_sens_reduce_norm_pad8_fwd(img_c.data_ptr(), sens_c.data_ptr(), red_c.data_ptr(), x_in.data_ptr(),
         mean.data_ptr<float>(), st.data_ptr<float>(), p_mu.data_ptr<float>(), p_m2.data_ptr<float>(), p_cnt.data_ptr<float>(),
-        B, C, HW, num_s, (float)scale, stream);
+        B, C, HW, num_s, (float)scale, is_fp16, stream);
     return {x_in, mean, st, red_c};
 }
 
@@ -154,6 +209,7 @@ std::vector<torch::Tensor> sens_reduce_norm_pad8_bwd(
 ) {
     const at::cuda::OptionalCUDAGuard guard(img_c.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (dx_in.scalar_type() == torch::kHalf);
     int B = img_c.size(0), C = img_c.size(1), H = img_c.size(2), W = img_c.size(3);
     int HW = H * W;
     int num_s = pick_num_s(B, HW);
@@ -162,17 +218,18 @@ std::vector<torch::Tensor> sens_reduce_norm_pad8_bwd(
     auto d_sens = torch::empty_like(sens_c);
     launch_sens_reduce_norm_pad8_bwd(img_c.data_ptr(), sens_c.data_ptr(), red_c.data_ptr(), dx_in.data_ptr(),
         mean.data_ptr<float>(), st.data_ptr<float>(), d_mean.data_ptr<float>(), d_std.data_ptr<float>(),
-        p_s.data_ptr<float>(), d_img.data_ptr(), d_sens.data_ptr(), B, C, HW, num_s, (float)scale, stream);
+        p_s.data_ptr<float>(), d_img.data_ptr(), d_sens.data_ptr(), B, C, HW, num_s, (float)scale, is_fp16, stream);
     return {d_img, d_sens};
 }
 
 torch::Tensor unnorm_sens_expand_fwd(torch::Tensor x_out, torch::Tensor mean, torch::Tensor st, torch::Tensor sens_c, double scale) {
     const at::cuda::OptionalCUDAGuard guard(sens_c.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (x_out.scalar_type() == torch::kHalf);
     int B = sens_c.size(0), C = sens_c.size(1), H = sens_c.size(2), W = sens_c.size(3);
     auto exp_c = torch::empty_like(sens_c);
     launch_unnorm_sens_expand_fwd(x_out.data_ptr(), mean.data_ptr<float>(), st.data_ptr<float>(),
-        sens_c.data_ptr(), exp_c.data_ptr(), B, C, H * W, (float)scale, stream);
+        sens_c.data_ptr(), exp_c.data_ptr(), B, C, H * W, (float)scale, is_fp16, stream);
     return exp_c;
 }
 
@@ -181,6 +238,7 @@ std::vector<torch::Tensor> unnorm_sens_expand_bwd(
 ) {
     const at::cuda::OptionalCUDAGuard guard(sens_c.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (x_out.scalar_type() == torch::kHalf);
     int B = sens_c.size(0), C = sens_c.size(1), H = sens_c.size(2), W = sens_c.size(3);
     int HW = H * W;
     int num_s = pick_num_s(B, HW);
@@ -189,7 +247,7 @@ std::vector<torch::Tensor> unnorm_sens_expand_bwd(
     auto p_ms = torch::empty({B, num_s, 4}, mean.options());
     launch_unnorm_sens_expand_bwd(x_out.data_ptr(), mean.data_ptr<float>(), st.data_ptr<float>(),
         sens_c.data_ptr(), d_exp_c.data_ptr(), d_x_out.data_ptr(), d_sens.data_ptr(),
-        p_ms.data_ptr<float>(), B, C, HW, num_s, (float)scale, stream);
+        p_ms.data_ptr<float>(), B, C, HW, num_s, (float)scale, is_fp16, stream);
     auto tot = p_ms.sum(1);
     auto d_mean = torch::stack({tot.select(1, 0), tot.select(1, 2)}, 1).contiguous();
     auto d_std  = torch::stack({tot.select(1, 1), tot.select(1, 3)}, 1).contiguous();
@@ -222,41 +280,44 @@ std::vector<torch::Tensor> dc_update_bwd(
     return {d_cur, d_mod, p_dw.sum().view({1})};
 }
 
-std::vector<torch::Tensor> complex_norm_pad8_fwd(torch::Tensor x_c, double scale) {
+std::vector<torch::Tensor> complex_norm_pad8_fwd(torch::Tensor x_c, double scale, bool is_fp16) {
     const at::cuda::OptionalCUDAGuard guard(x_c.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
     int N = x_c.size(0), H = x_c.size(1), W = x_c.size(2);
     int HW = H * W;
     int num_s = pick_num_s(N, HW);
-    auto x_in  = torch::empty({N, 8, H, W}, x_c.options().dtype(torch::kBFloat16).memory_format(torch::MemoryFormat::ChannelsLast));
+    auto dt = is_fp16 ? torch::kHalf : torch::kBFloat16;
+    auto x_in  = torch::empty({N, 8, H, W}, x_c.options().dtype(dt).memory_format(torch::MemoryFormat::ChannelsLast));
     auto mean  = torch::empty({N, 2}, x_c.options().dtype(torch::kFloat32));
     auto st    = torch::empty({N, 2}, x_c.options().dtype(torch::kFloat32));
     auto p_mu  = torch::empty({N, num_s, 2}, x_c.options().dtype(torch::kFloat32));
     auto p_m2  = torch::empty({N, num_s, 2}, x_c.options().dtype(torch::kFloat32));
     auto p_cnt = torch::empty({N, num_s}, x_c.options().dtype(torch::kFloat32));
     launch_complex_norm_pad8_fwd(x_c.data_ptr(), x_in.data_ptr(), mean.data_ptr<float>(), st.data_ptr<float>(),
-        p_mu.data_ptr<float>(), p_m2.data_ptr<float>(), p_cnt.data_ptr<float>(), N, HW, num_s, (float)scale, stream);
+        p_mu.data_ptr<float>(), p_m2.data_ptr<float>(), p_cnt.data_ptr<float>(), N, HW, num_s, (float)scale, is_fp16, stream);
     return {x_in, mean, st};
 }
 
 std::vector<torch::Tensor> sens_unnorm_rss_div_fwd(torch::Tensor x_out, torch::Tensor mean, torch::Tensor st, int64_t B, int64_t C) {
     const at::cuda::OptionalCUDAGuard guard(x_out.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
+    bool is_fp16 = (x_out.scalar_type() == torch::kHalf);
     int H = x_out.size(2), W = x_out.size(3);
     auto sens_c = torch::empty({B, C, H, W}, mean.options().dtype(torch::kComplexFloat));
     auto inv_rss = torch::empty({B, H, W}, mean.options());
     launch_sens_unnorm_rss_div_fwd(x_out.data_ptr(), mean.data_ptr<float>(), st.data_ptr<float>(),
-        sens_c.data_ptr(), inv_rss.data_ptr<float>(), (int)B, (int)C, H * W, stream);
+        sens_c.data_ptr(), inv_rss.data_ptr<float>(), (int)B, (int)C, H * W, is_fp16, stream);
     return {sens_c, inv_rss};
 }
 
-torch::Tensor sens_unnorm_rss_div_bwd(torch::Tensor sens_c, torch::Tensor inv_rss, torch::Tensor d_sens_c, torch::Tensor st) {
+torch::Tensor sens_unnorm_rss_div_bwd(torch::Tensor sens_c, torch::Tensor inv_rss, torch::Tensor d_sens_c, torch::Tensor st, bool is_fp16) {
     const at::cuda::OptionalCUDAGuard guard(sens_c.device());
     auto stream = at::cuda::getCurrentCUDAStream().stream();
     int B = sens_c.size(0), C = sens_c.size(1), H = sens_c.size(2), W = sens_c.size(3);
-    auto d_x_out = torch::empty({B * C, 2, H, W}, sens_c.options().dtype(torch::kBFloat16).memory_format(torch::MemoryFormat::ChannelsLast));
+    auto dt = is_fp16 ? torch::kHalf : torch::kBFloat16;
+    auto d_x_out = torch::empty({B * C, 2, H, W}, sens_c.options().dtype(dt).memory_format(torch::MemoryFormat::ChannelsLast));
     launch_sens_unnorm_rss_div_bwd(sens_c.data_ptr(), inv_rss.data_ptr<float>(), d_sens_c.data_ptr(),
-        st.data_ptr<float>(), d_x_out.data_ptr(), B, C, H * W, stream);
+        st.data_ptr<float>(), d_x_out.data_ptr(), B, C, H * W, is_fp16, stream);
     return d_x_out;
 }
 
@@ -317,6 +378,8 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("nhwc_avgpool2x2_bwd", &nhwc_avgpool2x2_bwd);
     m.def("nhwc_cat_pad_fwd", &nhwc_cat_pad_fwd);
     m.def("nhwc_cat_pad_bwd", &nhwc_cat_pad_bwd);
+    m.def("conv3x3_ci2_fwd", &conv3x3_ci2_fwd);
+    m.def("conv3x3_ci2_bwd", &conv3x3_ci2_bwd);
     m.def("sens_reduce_norm_pad8_fwd", &sens_reduce_norm_pad8_fwd);
     m.def("sens_reduce_norm_pad8_bwd", &sens_reduce_norm_pad8_bwd);
     m.def("unnorm_sens_expand_fwd", &unnorm_sens_expand_fwd);

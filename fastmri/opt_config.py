@@ -21,6 +21,16 @@ def opt_bf16() -> bool:
     return _env_flag("FASTMRI_OPT_BF16")
 
 
+def opt_fp16() -> bool:
+    """Round 5B: FP16 activations/convs inside U-Net (master weights, k-space, FFT, stats, SSIM, Adam stay FP32)."""
+    return _env_flag("FASTMRI_OPT_FP16")
+
+
+def opt_cuda_conv3x3() -> bool:
+    """Round 5B: Direct shared-memory 3x3 CUDA conv for Ci_real=2 (sens_net 2->8 & cascade 2->18)."""
+    return _env_flag("FASTMRI_OPT_CUDA_CONV3X3")
+
+
 def opt_nhwc() -> bool:
     """Round 2: channels_last (NHWC) memory format inside U-Net."""
     return _env_flag("FASTMRI_OPT_NHWC")

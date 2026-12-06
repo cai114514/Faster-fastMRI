@@ -18,6 +18,19 @@ def _pad8(c: int) -> int:
     return ((c + 7) // 8) * 8
 
 
+_FP16_INV_GRAD_SCALE = 1.0 / 8192.0
+
+
+class _CastWeightFP16UnscaleFn(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, weight: torch.Tensor):
+        return weight.to(torch.float16)
+
+    @staticmethod
+    def backward(ctx, grad_w: torch.Tensor):
+        return grad_w.float().mul(_FP16_INV_GRAD_SCALE)
+
+
 def _conv2d_nhwc_pad8(
     x: torch.Tensor,
     weight: torch.Tensor,
@@ -26,7 +39,7 @@ def _conv2d_nhwc_pad8(
     ci_pad: int,
     co_pad: int,
 ) -> torch.Tensor:
-    w = weight.to(x.dtype)
+    w = _CastWeightFP16UnscaleFn.apply(weight) if x.dtype == torch.float16 else weight.to(x.dtype)
     if ci_pad != ci_real or co_pad != co_real:
         w = F.pad(
             w.permute(0, 2, 3, 1),
@@ -43,7 +56,7 @@ def _conv_transpose2d_nhwc_pad8(
     ci_pad: int,
     co_pad: int,
 ) -> torch.Tensor:
-    w = weight.to(x.dtype)
+    w = _CastWeightFP16UnscaleFn.apply(weight) if x.dtype == torch.float16 else weight.to(x.dtype)
     if ci_pad != ci_real or co_pad != co_real:
         w = F.pad(
             w.permute(0, 2, 3, 1),
@@ -158,7 +171,7 @@ class Unet(nn.Module):
         Input: (N, pad8(in_chans), H, W) channels_last (padded channels == 0).
         Output: (N, out_chans, H, W) channels_last.
         """
-        use_cuda_ext = opt_config.opt_cuda_unet() and image.dtype == torch.bfloat16
+        use_cuda_ext = opt_config.opt_cuda_unet() and image.dtype in (torch.bfloat16, torch.float16)
         if use_cuda_ext:
             from fastmri.cuda_ops import (
                 cuda_nhwc_avg_pool2x2 as _avg_pool2x2,
@@ -179,7 +192,7 @@ class Unet(nn.Module):
             output = layer.forward_triton_nhwc(output)
             stack.append((output, layer.out_chans))
             if output.shape[-2] % 2 == 0 and output.shape[-1] % 2 == 0:
-                output = _avg_pool2x2(output)
+                output = _avg_pool2x2(output, layer.out_chans) if use_cuda_ext else _avg_pool2x2(output)
             else:
                 output = F.avg_pool2d(output, kernel_size=2, stride=2, padding=0)
 
@@ -281,7 +294,8 @@ class ConvBlock(nn.Module):
 
 
     def forward_triton_nhwc(self, image: torch.Tensor) -> torch.Tensor:
-        if opt_config.opt_cuda_unet() and image.dtype == torch.bfloat16:
+        use_cuda_ext = opt_config.opt_cuda_unet() and image.dtype in (torch.bfloat16, torch.float16)
+        if use_cuda_ext:
             from fastmri.cuda_ops import cuda_nhwc_instance_norm_leaky_relu as _in_lrelu
         else:
             from fastmri.triton_ops import nhwc_instance_norm_leaky_relu as _in_lrelu
@@ -291,7 +305,18 @@ class ConvBlock(nn.Module):
         ci_pad = _pad8(ci_real)
         co_pad = _pad8(co_real)
 
-        x = _conv2d_nhwc_pad8(image, self.layers[0].weight, ci_real, co_real, ci_pad, co_pad)
+        if (
+            use_cuda_ext
+            and opt_config.opt_cuda_conv3x3()
+            and ci_real == 2
+            and co_real in (8, 18)
+            and co_pad in (8, 24, 32)
+        ):
+            from fastmri.cuda_ops import cuda_conv3x3_ci2
+
+            x = cuda_conv3x3_ci2(image, self.layers[0].weight, co_pad)
+        else:
+            x = _conv2d_nhwc_pad8(image, self.layers[0].weight, ci_real, co_real, ci_pad, co_pad)
         x = _in_lrelu(x, co_real, self.layers[1].eps, self.layers[2].negative_slope)
         if self.drop_prob > 0.0:
             x = self.layers[3](x)
@@ -341,7 +366,7 @@ class TransposeConvBlock(nn.Module):
         return self.layers(image)
 
     def forward_triton_nhwc(self, image: torch.Tensor) -> torch.Tensor:
-        if opt_config.opt_cuda_unet() and image.dtype == torch.bfloat16:
+        if opt_config.opt_cuda_unet() and image.dtype in (torch.bfloat16, torch.float16):
             from fastmri.cuda_ops import cuda_nhwc_instance_norm_leaky_relu as _in_lrelu
         else:
             from fastmri.triton_ops import nhwc_instance_norm_leaky_relu as _in_lrelu

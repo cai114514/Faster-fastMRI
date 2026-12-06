@@ -65,7 +65,7 @@ class _CudaNHWCConv1x1Out2Fn(torch.autograd.Function):
         else:
             w_pad = w_f32.contiguous()
         b_f32 = bias.float().contiguous()
-        y = _get_ext().nhwc_conv1x1_out2_fwd(x, w_pad, b_f32)
+        y = _get_ext().nhwc_conv1x1_out2_fwd(x, w_pad, b_f32, c_real)
         ctx.save_for_backward(x, w_pad)
         ctx.c_real = c_real
         ctx.w_dtype = weight.dtype
@@ -77,7 +77,7 @@ class _CudaNHWCConv1x1Out2Fn(torch.autograd.Function):
         x, w_pad = ctx.saved_tensors
         if not dy.is_contiguous(memory_format=torch.channels_last):
             dy = dy.contiguous(memory_format=torch.channels_last)
-        dx, dw_pad, db = _get_ext().nhwc_conv1x1_out2_bwd(x, w_pad, dy)
+        dx, dw_pad, db = _get_ext().nhwc_conv1x1_out2_bwd(x, w_pad, dy, ctx.c_real)
         dw = dw_pad[:, : ctx.c_real].contiguous().view(2, ctx.c_real, 1, 1).to(ctx.w_dtype)
         return dx, dw, db.to(ctx.b_dtype)
 
@@ -90,20 +90,47 @@ def cuda_nhwc_conv1x1_out2(
 
 class _CudaNHWCAvgPool2x2Fn(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, x: torch.Tensor):
+    def forward(ctx, x: torch.Tensor, c_real: int):
         if not x.is_contiguous(memory_format=torch.channels_last):
             x = x.contiguous(memory_format=torch.channels_last)
-        return _get_ext().nhwc_avgpool2x2_fwd(x)
+        ctx.c_real = c_real
+        return _get_ext().nhwc_avgpool2x2_fwd(x, c_real)
 
     @staticmethod
     def backward(ctx, dy: torch.Tensor):
         if not dy.is_contiguous(memory_format=torch.channels_last):
             dy = dy.contiguous(memory_format=torch.channels_last)
-        return _get_ext().nhwc_avgpool2x2_bwd(dy)
+        return _get_ext().nhwc_avgpool2x2_bwd(dy, ctx.c_real), None
 
 
-def cuda_nhwc_avg_pool2x2(x: torch.Tensor) -> torch.Tensor:
-    return _CudaNHWCAvgPool2x2Fn.apply(x)
+def cuda_nhwc_avg_pool2x2(x: torch.Tensor, c_real: int = 0) -> torch.Tensor:
+    if c_real <= 0:
+        c_real = x.shape[1]
+    return _CudaNHWCAvgPool2x2Fn.apply(x, c_real)
+
+
+class _CudaConv3x3Ci2Fn(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x: torch.Tensor, weight: torch.Tensor, co_pad: int):
+        if not x.is_contiguous(memory_format=torch.channels_last):
+            x = x.contiguous(memory_format=torch.channels_last)
+        y = _get_ext().conv3x3_ci2_fwd(x, weight, co_pad)
+        ctx.save_for_backward(x, weight)
+        ctx.co_pad = co_pad
+        return y
+
+    @staticmethod
+    def backward(ctx, dy: torch.Tensor):
+        x, weight = ctx.saved_tensors
+        if not dy.is_contiguous(memory_format=torch.channels_last):
+            dy = dy.contiguous(memory_format=torch.channels_last)
+        need_dx = ctx.needs_input_grad[0]
+        dx, dw = _get_ext().conv3x3_ci2_bwd(x, weight, dy, ctx.co_pad, need_dx)
+        return (dx if need_dx else None), dw, None
+
+
+def cuda_conv3x3_ci2(x: torch.Tensor, weight: torch.Tensor, co_pad: int) -> torch.Tensor:
+    return _CudaConv3x3Ci2Fn.apply(x, weight, co_pad)
 
 
 class _CudaNHWCCatPadFn(torch.autograd.Function):
@@ -138,10 +165,10 @@ def cuda_nhwc_cat_pad(
 
 class _CudaSensReduceNormPad8Fn(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, img_c: torch.Tensor, sens_c: torch.Tensor, scale: float):
+    def forward(ctx, img_c: torch.Tensor, sens_c: torch.Tensor, scale: float, is_fp16: bool):
         img_c = img_c.contiguous()
         sens_c = sens_c.contiguous()
-        x_in, mean, st, red_c = _get_ext().sens_reduce_norm_pad8_fwd(img_c, sens_c, scale)
+        x_in, mean, st, red_c = _get_ext().sens_reduce_norm_pad8_fwd(img_c, sens_c, scale, is_fp16)
         ctx.save_for_backward(img_c, sens_c, red_c, mean, st)
         ctx.scale = scale
         return x_in, mean, st
@@ -162,11 +189,13 @@ class _CudaSensReduceNormPad8Fn(torch.autograd.Function):
         d_img, d_sens = _get_ext().sens_reduce_norm_pad8_bwd(
             img_c, sens_c, red_c, dx_in, mean, st, d_mean, d_std, ctx.scale
         )
-        return d_img, d_sens, None
+        return d_img, d_sens, None, None
 
 
-def cuda_sens_reduce_norm_pad8(img_c: torch.Tensor, sens_c: torch.Tensor, scale: float = 1.0):
-    return _CudaSensReduceNormPad8Fn.apply(img_c, sens_c, scale)
+def cuda_sens_reduce_norm_pad8(
+    img_c: torch.Tensor, sens_c: torch.Tensor, scale: float = 1.0, is_fp16: bool = False
+):
+    return _CudaSensReduceNormPad8Fn.apply(img_c, sens_c, scale, is_fp16)
 
 
 class _CudaUnnormSensExpandFn(torch.autograd.Function):
@@ -234,8 +263,8 @@ def cuda_dc_update(
     return _CudaDCUpdateFn.apply(cur, ref, mod, mask_u, dc_w)
 
 
-def cuda_complex_norm_pad8_nograd(x_c: torch.Tensor, scale: float = 1.0):
-    return _get_ext().complex_norm_pad8_fwd(x_c.contiguous(), scale)
+def cuda_complex_norm_pad8_nograd(x_c: torch.Tensor, scale: float = 1.0, is_fp16: bool = False):
+    return _get_ext().complex_norm_pad8_fwd(x_c.contiguous(), scale, is_fp16)
 
 
 class _CudaSensUnnormRssDivFn(torch.autograd.Function):
@@ -247,12 +276,15 @@ class _CudaSensUnnormRssDivFn(torch.autograd.Function):
         st = st.contiguous()
         sens_c, inv_rss = _get_ext().sens_unnorm_rss_div_fwd(x_out, mean, st, b, c)
         ctx.save_for_backward(sens_c, inv_rss, st)
+        ctx.is_fp16 = x_out.dtype == torch.float16
         return sens_c
 
     @staticmethod
     def backward(ctx, d_sens_c: torch.Tensor):
         sens_c, inv_rss, st = ctx.saved_tensors
-        d_x_out = _get_ext().sens_unnorm_rss_div_bwd(sens_c, inv_rss, d_sens_c.contiguous(), st)
+        d_x_out = _get_ext().sens_unnorm_rss_div_bwd(
+            sens_c, inv_rss, d_sens_c.contiguous(), st, ctx.is_fp16
+        )
         return d_x_out, None, None, None, None
 
 
