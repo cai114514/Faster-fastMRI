@@ -31,6 +31,16 @@ def opt_cuda_conv3x3() -> bool:
     return _env_flag("FASTMRI_OPT_CUDA_CONV3X3")
 
 
+def opt_dsens_chain() -> bool:
+    """Round 6A: Linear in-place d_sens gradient accumulation across cascades."""
+    return _env_flag("FASTMRI_OPT_DSENS_CHAIN")
+
+
+def opt_cuda_weight() -> bool:
+    """Round 6B: Single-kernel fused weight cast+pad (fwd) and unpad+cast+unscale (bwd)."""
+    return _env_flag("FASTMRI_OPT_CUDA_WEIGHT")
+
+
 def opt_nhwc() -> bool:
     """Round 2: channels_last (NHWC) memory format inside U-Net."""
     return _env_flag("FASTMRI_OPT_NHWC")

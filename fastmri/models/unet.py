@@ -39,12 +39,22 @@ def _conv2d_nhwc_pad8(
     ci_pad: int,
     co_pad: int,
 ) -> torch.Tensor:
-    w = _CastWeightFP16UnscaleFn.apply(weight) if x.dtype == torch.float16 else weight.to(x.dtype)
-    if ci_pad != ci_real or co_pad != co_real:
-        w = F.pad(
-            w.permute(0, 2, 3, 1),
-            (0, ci_pad - ci_real, 0, 0, 0, 0, 0, co_pad - co_real),
-        ).permute(0, 3, 1, 2)
+    if (
+        opt_config.opt_cuda_weight()
+        and opt_config.opt_cuda_unet()
+        and x.dtype in (torch.float16, torch.bfloat16)
+        and weight.dtype == torch.float32
+    ):
+        from fastmri.cuda_ops import cuda_cast_pad_weight
+
+        w = cuda_cast_pad_weight(weight, co_pad, ci_pad, x.dtype == torch.float16)
+    else:
+        w = _CastWeightFP16UnscaleFn.apply(weight) if x.dtype == torch.float16 else weight.to(x.dtype)
+        if ci_pad != ci_real or co_pad != co_real:
+            w = F.pad(
+                w.permute(0, 2, 3, 1),
+                (0, ci_pad - ci_real, 0, 0, 0, 0, 0, co_pad - co_real),
+            ).permute(0, 3, 1, 2)
     return F.conv2d(x, w, bias=None, stride=1, padding=1)
 
 
@@ -56,12 +66,22 @@ def _conv_transpose2d_nhwc_pad8(
     ci_pad: int,
     co_pad: int,
 ) -> torch.Tensor:
-    w = _CastWeightFP16UnscaleFn.apply(weight) if x.dtype == torch.float16 else weight.to(x.dtype)
-    if ci_pad != ci_real or co_pad != co_real:
-        w = F.pad(
-            w.permute(0, 2, 3, 1),
-            (0, co_pad - co_real, 0, 0, 0, 0, 0, ci_pad - ci_real),
-        ).permute(0, 3, 1, 2)
+    if (
+        opt_config.opt_cuda_weight()
+        and opt_config.opt_cuda_unet()
+        and x.dtype in (torch.float16, torch.bfloat16)
+        and weight.dtype == torch.float32
+    ):
+        from fastmri.cuda_ops import cuda_cast_pad_weight
+
+        w = cuda_cast_pad_weight(weight, ci_pad, co_pad, x.dtype == torch.float16)
+    else:
+        w = _CastWeightFP16UnscaleFn.apply(weight) if x.dtype == torch.float16 else weight.to(x.dtype)
+        if ci_pad != ci_real or co_pad != co_real:
+            w = F.pad(
+                w.permute(0, 2, 3, 1),
+                (0, co_pad - co_real, 0, 0, 0, 0, 0, ci_pad - ci_real),
+            ).permute(0, 3, 1, 2)
     return F.conv_transpose2d(x, w, bias=None, stride=2)
 
 

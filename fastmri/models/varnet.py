@@ -463,8 +463,10 @@ class VarNet(nn.Module):
                 cuda_dc_update,
                 cuda_final_rss,
                 cuda_sens_reduce_norm_pad8,
+                cuda_sens_reduce_norm_pad8_chain,
                 cuda_sens_unnorm_rss_div,
                 cuda_unnorm_sens_expand,
+                cuda_unnorm_sens_expand_chain,
             )
 
             unnorm = opt_config.opt_unnorm_fft()
@@ -479,15 +481,32 @@ class VarNet(nn.Module):
             sens_maps_c = cuda_sens_unnorm_rss_div(x_out_s, mean_s, std_s, b, c)
 
             kspace_pred_t = ref_kspace_t
-            for cascade in self.cascades:
-                img_c = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm=ifft_norm)
-                x_in, mean_c, std_c = cuda_sens_reduce_norm_pad8(img_c, sens_maps_c, fft_scale, is_fp16)
-                x_out = cascade.model.unet.forward_triton_nhwc(x_in)
-                exp_c = cuda_unnorm_sens_expand(x_out, mean_c, std_c, sens_maps_c, fft_scale)
-                model_term = torch.fft.fftn(exp_c, dim=(-2, -1), norm=fft_norm)
-                kspace_pred_t = cuda_dc_update(
-                    kspace_pred_t, ref_kspace_t, model_term, mask_u, cascade.dc_weight
-                )
+            use_dsens_chain = opt_config.opt_dsens_chain()
+            if use_dsens_chain:
+                sens_chain = sens_maps_c
+                for cascade in self.cascades:
+                    img_c = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm=ifft_norm)
+                    x_in, mean_c, std_c, sens_mid = cuda_sens_reduce_norm_pad8_chain(
+                        img_c, sens_chain, fft_scale, is_fp16
+                    )
+                    x_out = cascade.model.unet.forward_triton_nhwc(x_in)
+                    exp_c, sens_chain = cuda_unnorm_sens_expand_chain(
+                        x_out, mean_c, std_c, sens_mid, -fft_scale
+                    )
+                    model_term = torch.fft.fftn(exp_c, dim=(-2, -1), norm=fft_norm)
+                    kspace_pred_t = cuda_dc_update(
+                        kspace_pred_t, ref_kspace_t, model_term, mask_u, cascade.dc_weight, True
+                    )
+            else:
+                for cascade in self.cascades:
+                    img_c = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm=ifft_norm)
+                    x_in, mean_c, std_c = cuda_sens_reduce_norm_pad8(img_c, sens_maps_c, fft_scale, is_fp16)
+                    x_out = cascade.model.unet.forward_triton_nhwc(x_in)
+                    exp_c = cuda_unnorm_sens_expand(x_out, mean_c, std_c, sens_maps_c, fft_scale)
+                    model_term = torch.fft.fftn(exp_c, dim=(-2, -1), norm=fft_norm)
+                    kspace_pred_t = cuda_dc_update(
+                        kspace_pred_t, ref_kspace_t, model_term, mask_u, cascade.dc_weight
+                    )
 
             final_img = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm=ifft_norm)
             return cuda_final_rss(final_img, fft_scale)

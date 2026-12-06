@@ -64,6 +64,202 @@ __device__ __forceinline__ uint4 zero_uint4() {
 // =============================================================================
 
 template <typename T>
+__global__ void nhwc_in_lrelu_fwd_small_kernel(
+    const uint4* __restrict__ X,
+    uint4* __restrict__ Y,
+    float* __restrict__ Rstd,
+    int HW, int C_vec, int c_real, float eps, float neg_slope
+) {
+    int n = blockIdx.x;
+    int cv = blockIdx.y;
+    int tid = threadIdx.x;
+    int c_base = cv * 8;
+    int C_pad = C_vec * 8;
+
+    const uint4* X_n = X + (size_t)n * HW * C_vec;
+    uint4* Y_n = Y + (size_t)n * HW * C_vec;
+
+    if (c_base >= c_real) {
+        uint4 z4 = zero_uint4();
+        for (int row = tid; row < HW; row += blockDim.x) {
+            Y_n[(size_t)row * C_vec + cv] = z4;
+        }
+        if (tid < 8) Rstd[(size_t)n * C_pad + c_base + tid] = 0.f;
+        return;
+    }
+
+    float x0[8], s1[8], s2[8];
+    unpack_x8<T>(X_n[cv], x0);
+    #pragma unroll
+    for (int k = 0; k < 8; ++k) { s1[k] = 0.f; s2[k] = 0.f; }
+
+    for (int row = tid; row < HW; row += blockDim.x) {
+        float x[8];
+        unpack_x8<T>(X_n[(size_t)row * C_vec + cv], x);
+        #pragma unroll
+        for (int k = 0; k < 8; ++k) {
+            float d = x[k] - x0[k];
+            s1[k] += d;
+            s2[k] += d * d;
+        }
+    }
+
+    int lane = tid & 31, warp = tid >> 5;
+    #pragma unroll
+    for (int k = 0; k < 8; ++k) {
+        for (int off = 16; off > 0; off >>= 1) {
+            s1[k] += __shfl_down_sync(0xffffffff, s1[k], off);
+            s2[k] += __shfl_down_sync(0xffffffff, s2[k], off);
+        }
+    }
+    __shared__ float sm1[4][8], sm2[4][8];
+    if (lane == 0) {
+        #pragma unroll
+        for (int k = 0; k < 8; ++k) {
+            sm1[warp][k] = s1[k];
+            sm2[warp][k] = s2[k];
+        }
+    }
+    __syncthreads();
+
+    __shared__ float sm_mean[8], sm_rstd[8];
+    if (tid < 8) {
+        float t1 = sm1[0][tid] + sm1[1][tid] + sm1[2][tid] + sm1[3][tid];
+        float t2 = sm2[0][tid] + sm2[1][tid] + sm2[2][tid] + sm2[3][tid];
+        float inv_hw = 1.0f / (float)HW;
+        float m_d = t1 * inv_hw;
+        float var = fmaxf(t2 * inv_hw - m_d * m_d, 0.0f);
+        float rs = rsqrtf(var + eps);
+        bool real_c = (c_base + tid) < c_real;
+        sm_mean[tid] = real_c ? (x0[tid] + m_d) : 0.f;
+        sm_rstd[tid] = real_c ? rs : 0.f;
+        Rstd[(size_t)n * C_pad + c_base + tid] = sm_rstd[tid];
+    }
+    __syncthreads();
+
+    float m_reg[8], r_reg[8];
+    bool real_mask[8];
+    #pragma unroll
+    for (int k = 0; k < 8; ++k) {
+        m_reg[k] = sm_mean[k];
+        r_reg[k] = sm_rstd[k];
+        real_mask[k] = (c_base + k) < c_real;
+    }
+
+    for (int row = tid; row < HW; row += blockDim.x) {
+        size_t idx = (size_t)row * C_vec + cv;
+        float x[8], y[8];
+        unpack_x8<T>(X_n[idx], x);
+        #pragma unroll
+        for (int k = 0; k < 8; ++k) {
+            float z = (x[k] - m_reg[k]) * r_reg[k];
+            float a = (z > 0.0f) ? z : (z * neg_slope);
+            y[k] = real_mask[k] ? a : 0.0f;
+        }
+        Y_n[idx] = pack_x8<T>(y);
+    }
+}
+
+template <typename T>
+__global__ void nhwc_in_lrelu_bwd_small_kernel(
+    const uint4* __restrict__ Y,
+    const uint4* __restrict__ DY,
+    const float* __restrict__ Rstd,
+    uint4* __restrict__ DX,
+    int HW, int C_vec, int c_real, float neg_slope, float inv_neg_slope
+) {
+    int n = blockIdx.x;
+    int cv = blockIdx.y;
+    int tid = threadIdx.x;
+    int c_base = cv * 8;
+    int C_pad = C_vec * 8;
+
+    const uint4* Y_n = Y + (size_t)n * HW * C_vec;
+    const uint4* DY_n = DY + (size_t)n * HW * C_vec;
+    uint4* DX_n = DX + (size_t)n * HW * C_vec;
+
+    if (c_base >= c_real) {
+        uint4 z4 = zero_uint4();
+        for (int row = tid; row < HW; row += blockDim.x) {
+            DX_n[(size_t)row * C_vec + cv] = z4;
+        }
+        return;
+    }
+
+    float sdz[8] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
+    float sdzz[8] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
+    for (int row = tid; row < HW; row += blockDim.x) {
+        size_t idx = (size_t)row * C_vec + cv;
+        float y[8], dy[8];
+        unpack_x8<T>(Y_n[idx], y);
+        unpack_x8<T>(DY_n[idx], dy);
+        #pragma unroll
+        for (int k = 0; k < 8; ++k) {
+            bool pos = y[k] > 0.0f;
+            float z = pos ? y[k] : (y[k] * inv_neg_slope);
+            float dz = pos ? dy[k] : (dy[k] * neg_slope);
+            sdz[k] += dz;
+            sdzz[k] += dz * z;
+        }
+    }
+
+    int lane = tid & 31, warp = tid >> 5;
+    #pragma unroll
+    for (int k = 0; k < 8; ++k) {
+        for (int off = 16; off > 0; off >>= 1) {
+            sdz[k] += __shfl_down_sync(0xffffffff, sdz[k], off);
+            sdzz[k] += __shfl_down_sync(0xffffffff, sdzz[k], off);
+        }
+    }
+    __shared__ float sm1[4][8], sm2[4][8];
+    if (lane == 0) {
+        #pragma unroll
+        for (int k = 0; k < 8; ++k) {
+            sm1[warp][k] = sdz[k];
+            sm2[warp][k] = sdzz[k];
+        }
+    }
+    __syncthreads();
+
+    __shared__ float sm_dm[8], sm_dd[8], sm_rs[8];
+    if (tid < 8) {
+        float t1 = sm1[0][tid] + sm1[1][tid] + sm1[2][tid] + sm1[3][tid];
+        float t2 = sm2[0][tid] + sm2[1][tid] + sm2[2][tid] + sm2[3][tid];
+        float inv_hw = 1.0f / (float)HW;
+        sm_dm[tid] = t1 * inv_hw;
+        sm_dd[tid] = t2 * inv_hw;
+        sm_rs[tid] = Rstd[(size_t)n * C_pad + c_base + tid];
+    }
+    __syncthreads();
+
+    float dm[8], dd[8], rs[8];
+    bool real_mask[8];
+    #pragma unroll
+    for (int k = 0; k < 8; ++k) {
+        dm[k] = sm_dm[k];
+        dd[k] = sm_dd[k];
+        rs[k] = sm_rs[k];
+        real_mask[k] = (c_base + k) < c_real;
+    }
+
+    for (int row = tid; row < HW; row += blockDim.x) {
+        size_t idx = (size_t)row * C_vec + cv;
+        float y[8], dy[8], dx[8];
+        unpack_x8<T>(Y_n[idx], y);
+        unpack_x8<T>(DY_n[idx], dy);
+        #pragma unroll
+        for (int k = 0; k < 8; ++k) {
+            bool pos = y[k] > 0.0f;
+            float z = pos ? y[k] : (y[k] * inv_neg_slope);
+            float dz = pos ? dy[k] : (dy[k] * neg_slope);
+            float val = rs[k] * (dz - dm[k] - z * dd[k]);
+            dx[k] = real_mask[k] ? val : 0.0f;
+        }
+        DX_n[idx] = pack_x8<T>(dx);
+    }
+}
+
+template <typename T>
 __global__ void nhwc_in_lrelu_fwd_stats_kernel(
     const uint4* __restrict__ X,
     float* __restrict__ P_mu,
@@ -1207,7 +1403,7 @@ __global__ void sens_reduce_norm_bwd_apply_kernel(
     const float* __restrict__ P_s,
     float2* __restrict__ d_img_c,
     float2* __restrict__ d_sens_c,
-    int C, int HW, int chunk_hw, int num_s, float scale
+    int C, int HW, int chunk_hw, int num_s, float scale, bool accum_d_sens
 ) {
     int b = blockIdx.x, s = blockIdx.y, tid = threadIdx.x;
     __shared__ float sm_c[4];
@@ -1255,7 +1451,14 @@ __global__ void sens_reduce_norm_bwd_apply_kernel(
             float2 iv = img_c[off];
             float2 sv = sens_c[off];
             d_img_c[off] = make_float2(dr_re * sv.x - dr_im * sv.y, dr_re * sv.y + dr_im * sv.x);
-            d_sens_c[off] = make_float2(dr_re * iv.x + dr_im * iv.y, dr_re * iv.y - dr_im * iv.x);
+            float ds_re = dr_re * iv.x + dr_im * iv.y;
+            float ds_im = dr_re * iv.y - dr_im * iv.x;
+            if (accum_d_sens) {
+                float2 prev = d_sens_c[off];
+                d_sens_c[off] = make_float2(prev.x + ds_re, prev.y + ds_im);
+            } else {
+                d_sens_c[off] = make_float2(ds_re, ds_im);
+            }
         }
     }
 }
@@ -1296,7 +1499,7 @@ __global__ void unnorm_sens_expand_bwd_kernel(
     typename HalfTraits<T>::Vec2* __restrict__ d_x_out,
     float2* __restrict__ d_sens_c,
     float* __restrict__ P_ms,
-    int C, int HW, int chunk_hw, int num_s, float scale
+    int C, int HW, int chunk_hw, int num_s, float scale, bool accum_d_sens
 ) {
     int b = blockIdx.x, s = blockIdx.y, tid = threadIdx.x;
     float m0 = Mean[b * 2 + 0], m1 = Mean[b * 2 + 1];
@@ -1319,7 +1522,14 @@ __global__ void unnorm_sens_expand_bwd_kernel(
             float2 de = d_exp_c[off];
             du_re = fmaf(de.x, sv.x, fmaf(de.y, sv.y, du_re));
             du_im = fmaf(de.y, sv.x, fmaf(-de.x, sv.y, du_im));
-            d_sens_c[off] = make_float2(de.x * u_re + de.y * u_im, de.y * u_re - de.x * u_im);
+            float ds_re = de.x * u_re + de.y * u_im;
+            float ds_im = de.y * u_re - de.x * u_im;
+            if (accum_d_sens) {
+                float2 prev = d_sens_c[off];
+                d_sens_c[off] = make_float2(prev.x + ds_re, prev.y + ds_im);
+            } else {
+                d_sens_c[off] = make_float2(ds_re, ds_im);
+            }
         }
         du_re *= scale;
         du_im *= scale;
@@ -1359,7 +1569,7 @@ __global__ void dc_update_fwd_kernel(
     const float2* __restrict__ mask_u,  // [B, W/2]
     const float* __restrict__ dc_w,
     float4* __restrict__ out,
-    int B, int C, int H, int W2
+    int B, int C, int H, int W2, float mod_sign
 ) {
     size_t total = (size_t)B * C * H * W2;
     size_t idx = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
@@ -1373,10 +1583,10 @@ __global__ void dc_update_fwd_kernel(
 
     float4 cv = cur[idx], rv = ref[idx], mv = mod[idx];
     out[idx] = make_float4(
-        cv.x - (cv.x - rv.x) * mw0 - mv.x,
-        cv.y - (cv.y - rv.y) * mw0 - mv.y,
-        cv.z - (cv.z - rv.z) * mw1 - mv.z,
-        cv.w - (cv.w - rv.w) * mw1 - mv.w
+        cv.x - (cv.x - rv.x) * mw0 + mod_sign * mv.x,
+        cv.y - (cv.y - rv.y) * mw0 + mod_sign * mv.y,
+        cv.z - (cv.z - rv.z) * mw1 + mod_sign * mv.z,
+        cv.w - (cv.w - rv.w) * mw1 + mod_sign * mv.w
     );
 }
 
@@ -1409,7 +1619,9 @@ __global__ void dc_update_bwd_kernel(
 
         float4 d = d_out[idx];
         d_cur[idx] = make_float4(d.x * s0, d.y * s0, d.z * s1, d.w * s1);
-        d_mod[idx] = make_float4(-d.x, -d.y, -d.z, -d.w);
+        if (d_mod != nullptr) {
+            d_mod[idx] = make_float4(-d.x, -d.y, -d.z, -d.w);
+        }
         if (m2.x != 0.0f || m2.y != 0.0f) {
             float4 cv = cur[idx], rv = ref[idx];
             acc_dw -= m2.x * (d.x * (cv.x - rv.x) + d.y * (cv.y - rv.y))
@@ -1695,6 +1907,40 @@ __global__ void ssim7_horiz_bwd_kernel(
     dX[idx] = (d_loss[0] * loss_scale) * (s0 + 2.0f * X[idx] * s1 + Y[idx] * s2);
 }
 
+template <typename T>
+__global__ void cast_pad_weight_fwd_kernel(
+    const float* __restrict__ W, T* __restrict__ Out,
+    int D0_r, int D1_r, int D0_p, int D1_p, int K
+) {
+    size_t total = (size_t)D0_p * K * D1_p;
+    size_t idx = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= total) return;
+    int d1 = idx % D1_p;
+    size_t tmp = idx / D1_p;
+    int k = tmp % K;
+    int d0 = tmp / K;
+    if (d0 < D0_r && d1 < D1_r) {
+        Out[idx] = HalfTraits<T>::from_float(W[((size_t)d0 * K + k) * D1_r + d1]);
+    } else {
+        Out[idx] = HalfTraits<T>::from_float(0.0f);
+    }
+}
+
+template <typename T>
+__global__ void unpad_cast_unscale_weight_bwd_kernel(
+    const T* __restrict__ dW_pad, float* __restrict__ dW,
+    int D0_r, int D1_r, int D0_p, int D1_p, int K
+) {
+    size_t total = (size_t)D0_r * K * D1_r;
+    size_t idx = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= total) return;
+    int d1 = idx % D1_r;
+    size_t tmp = idx / D1_r;
+    int k = tmp % K;
+    int d0 = tmp / K;
+    dW[idx] = HalfTraits<T>::to_float(dW_pad[((size_t)d0 * K + k) * D1_p + d1]) * HalfTraits<T>::inv_grad_scale;
+}
+
 } // anonymous namespace
 
 #define DISPATCH_HALF(is_fp16, FUNC, ...) \
@@ -1706,6 +1952,17 @@ void launch_nhwc_in_lrelu_fwd(
     const void* x, void* y, float* rstd, float* p_mu, float* p_m2, float* p_cnt,
     int N, int HW, int C_vec, int c_real, int num_s, float eps, float neg_slope, bool is_fp16, cudaStream_t stream
 ) {
+    if (HW <= 320 && N <= 16 && N * C_vec >= 108) {
+        dim3 grid(N, C_vec);
+        if (is_fp16) {
+            nhwc_in_lrelu_fwd_small_kernel<__half><<<grid, 128, 0, stream>>>(
+                reinterpret_cast<const uint4*>(x), reinterpret_cast<uint4*>(y), rstd, HW, C_vec, c_real, eps, neg_slope);
+        } else {
+            nhwc_in_lrelu_fwd_small_kernel<__nv_bfloat16><<<grid, 128, 0, stream>>>(
+                reinterpret_cast<const uint4*>(x), reinterpret_cast<uint4*>(y), rstd, HW, C_vec, c_real, eps, neg_slope);
+        }
+        return;
+    }
     int C_pad = C_vec * 8;
     int chunk_hw = (HW + num_s - 1) / num_s;
     dim3 grid(N, num_s);
@@ -1729,11 +1986,24 @@ void launch_nhwc_in_lrelu_bwd(
     const void* y, const void* dy, const float* rstd, void* dx, float* p_dz, float* p_dzz,
     int N, int HW, int C_vec, int c_real, int num_s, float neg_slope, bool is_fp16, cudaStream_t stream
 ) {
+    float inv_ns = 1.0f / neg_slope;
+    if (HW <= 320 && N <= 16 && N * C_vec >= 108) {
+        dim3 grid(N, C_vec);
+        if (is_fp16) {
+            nhwc_in_lrelu_bwd_small_kernel<__half><<<grid, 128, 0, stream>>>(
+                reinterpret_cast<const uint4*>(y), reinterpret_cast<const uint4*>(dy), rstd,
+                reinterpret_cast<uint4*>(dx), HW, C_vec, c_real, neg_slope, inv_ns);
+        } else {
+            nhwc_in_lrelu_bwd_small_kernel<__nv_bfloat16><<<grid, 128, 0, stream>>>(
+                reinterpret_cast<const uint4*>(y), reinterpret_cast<const uint4*>(dy), rstd,
+                reinterpret_cast<uint4*>(dx), HW, C_vec, c_real, neg_slope, inv_ns);
+        }
+        return;
+    }
     int C_pad = C_vec * 8;
     int chunk_hw = (HW + num_s - 1) / num_s;
     dim3 grid(N, num_s);
     int threads = 256;
-    float inv_ns = 1.0f / neg_slope;
     if (is_fp16) {
         nhwc_in_lrelu_bwd_reduce_kernel<__half><<<grid, threads, 256 * 8 * 2 * sizeof(float), stream>>>(
             reinterpret_cast<const uint4*>(y), reinterpret_cast<const uint4*>(dy),
@@ -1748,6 +2018,36 @@ void launch_nhwc_in_lrelu_bwd(
         nhwc_in_lrelu_bwd_apply_kernel<__nv_bfloat16><<<grid, threads, 3 * C_pad * sizeof(float), stream>>>(
             reinterpret_cast<const uint4*>(y), reinterpret_cast<const uint4*>(dy),
             p_dz, p_dzz, rstd, reinterpret_cast<uint4*>(dx), HW, C_vec, c_real, chunk_hw, num_s, neg_slope, inv_ns);
+    }
+}
+
+void launch_cast_pad_weight_fwd(
+    const float* w, void* out, int D0_r, int D1_r, int D0_p, int D1_p, int K, bool is_fp16, cudaStream_t stream
+) {
+    size_t total = (size_t)D0_p * K * D1_p;
+    int threads = 256;
+    int blocks = (int)((total + threads - 1) / threads);
+    if (is_fp16) {
+        cast_pad_weight_fwd_kernel<__half><<<blocks, threads, 0, stream>>>(
+            w, reinterpret_cast<__half*>(out), D0_r, D1_r, D0_p, D1_p, K);
+    } else {
+        cast_pad_weight_fwd_kernel<__nv_bfloat16><<<blocks, threads, 0, stream>>>(
+            w, reinterpret_cast<__nv_bfloat16*>(out), D0_r, D1_r, D0_p, D1_p, K);
+    }
+}
+
+void launch_unpad_cast_unscale_weight_bwd(
+    const void* dw_pad, float* dw, int D0_r, int D1_r, int D0_p, int D1_p, int K, bool is_fp16, cudaStream_t stream
+) {
+    size_t total = (size_t)D0_r * K * D1_r;
+    int threads = 256;
+    int blocks = (int)((total + threads - 1) / threads);
+    if (is_fp16) {
+        unpad_cast_unscale_weight_bwd_kernel<__half><<<blocks, threads, 0, stream>>>(
+            reinterpret_cast<const __half*>(dw_pad), dw, D0_r, D1_r, D0_p, D1_p, K);
+    } else {
+        unpad_cast_unscale_weight_bwd_kernel<__nv_bfloat16><<<blocks, threads, 0, stream>>>(
+            reinterpret_cast<const __nv_bfloat16*>(dw_pad), dw, D0_r, D1_r, D0_p, D1_p, K);
     }
 }
 
@@ -1931,7 +2231,7 @@ void launch_sens_reduce_norm_pad8_bwd(
     const void* img_c, const void* sens_c, const void* red_c, const void* dx_in,
     const float* mean, const float* std_in, const float* d_mean, const float* d_std,
     float* p_s, void* d_img_c, void* d_sens_c,
-    int B, int C, int HW, int num_s, float scale, bool is_fp16, cudaStream_t stream
+    int B, int C, int HW, int num_s, float scale, bool is_fp16, bool accum_d_sens, cudaStream_t stream
 ) {
     int chunk_hw = (HW + num_s - 1) / num_s;
     dim3 grid(B, num_s);
@@ -1945,7 +2245,7 @@ void launch_sens_reduce_norm_pad8_bwd(
             reinterpret_cast<const float2*>(red_c), reinterpret_cast<const uint4*>(dx_in),
             mean, std_in, d_mean, d_std, p_s,
             reinterpret_cast<float2*>(d_img_c), reinterpret_cast<float2*>(d_sens_c),
-            C, HW, chunk_hw, num_s, scale);
+            C, HW, chunk_hw, num_s, scale, accum_d_sens);
     } else {
         sens_reduce_norm_bwd_reduce_kernel<__nv_bfloat16><<<grid, threads, 0, stream>>>(
             reinterpret_cast<const float2*>(red_c), reinterpret_cast<const uint4*>(dx_in),
@@ -1955,7 +2255,7 @@ void launch_sens_reduce_norm_pad8_bwd(
             reinterpret_cast<const float2*>(red_c), reinterpret_cast<const uint4*>(dx_in),
             mean, std_in, d_mean, d_std, p_s,
             reinterpret_cast<float2*>(d_img_c), reinterpret_cast<float2*>(d_sens_c),
-            C, HW, chunk_hw, num_s, scale);
+            C, HW, chunk_hw, num_s, scale, accum_d_sens);
     }
 }
 
@@ -1980,7 +2280,7 @@ void launch_unnorm_sens_expand_fwd(
 void launch_unnorm_sens_expand_bwd(
     const void* x_out, const float* mean, const float* std_in, const void* sens_c, const void* d_exp_c,
     void* d_x_out, void* d_sens_c, float* p_ms,
-    int B, int C, int HW, int num_s, float scale, bool is_fp16, cudaStream_t stream
+    int B, int C, int HW, int num_s, float scale, bool is_fp16, bool accum_d_sens, cudaStream_t stream
 ) {
     int chunk_hw = (HW + num_s - 1) / num_s;
     dim3 grid(B, num_s);
@@ -1990,27 +2290,28 @@ void launch_unnorm_sens_expand_bwd(
             reinterpret_cast<const __half2*>(x_out), mean, std_in,
             reinterpret_cast<const float2*>(sens_c), reinterpret_cast<const float2*>(d_exp_c),
             reinterpret_cast<__half2*>(d_x_out), reinterpret_cast<float2*>(d_sens_c),
-            p_ms, C, HW, chunk_hw, num_s, scale);
+            p_ms, C, HW, chunk_hw, num_s, scale, accum_d_sens);
     } else {
         unnorm_sens_expand_bwd_kernel<__nv_bfloat16><<<grid, threads, 0, stream>>>(
             reinterpret_cast<const __nv_bfloat162*>(x_out), mean, std_in,
             reinterpret_cast<const float2*>(sens_c), reinterpret_cast<const float2*>(d_exp_c),
             reinterpret_cast<__nv_bfloat162*>(d_x_out), reinterpret_cast<float2*>(d_sens_c),
-            p_ms, C, HW, chunk_hw, num_s, scale);
+            p_ms, C, HW, chunk_hw, num_s, scale, accum_d_sens);
     }
 }
 
 void launch_dc_update_fwd(
     const void* cur, const void* ref, const void* mod, const float* mask_u, const float* dc_w, void* out,
-    int B, int C, int H, int W, cudaStream_t stream
+    int B, int C, int H, int W, bool plus_mod, cudaStream_t stream
 ) {
     int W2 = W / 2;
     size_t total = (size_t)B * C * H * W2;
     int threads = 256;
+    float mod_sign = plus_mod ? 1.0f : -1.0f;
     dc_update_fwd_kernel<<<(int)((total + threads - 1) / threads), threads, 0, stream>>>(
         reinterpret_cast<const float4*>(cur), reinterpret_cast<const float4*>(ref),
         reinterpret_cast<const float4*>(mod), reinterpret_cast<const float2*>(mask_u), dc_w,
-        reinterpret_cast<float4*>(out), B, C, H, W2);
+        reinterpret_cast<float4*>(out), B, C, H, W2, mod_sign);
 }
 
 void launch_dc_update_bwd(
