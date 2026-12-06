@@ -151,16 +151,24 @@ class Unet(nn.Module):
         return output
 
     def forward_triton_nhwc(self, image: torch.Tensor) -> torch.Tensor:
-        """NHWC + 8-channel-aligned Triton fast path.
+        """NHWC + 8-channel-aligned Triton/CUDA fast path.
 
         Input: (N, pad8(in_chans), H, W) channels_last (padded channels == 0).
         Output: (N, out_chans, H, W) channels_last.
         """
-        from fastmri.triton_ops import (
-            nhwc_avg_pool2x2,
-            nhwc_cat_pad,
-            nhwc_conv1x1_out2,
-        )
+        use_cuda_ext = opt_config.opt_cuda_unet() and image.dtype == torch.bfloat16
+        if use_cuda_ext:
+            from fastmri.cuda_ops import (
+                cuda_nhwc_avg_pool2x2 as _avg_pool2x2,
+                cuda_nhwc_cat_pad as _cat_pad,
+                cuda_nhwc_conv1x1_out2 as _conv1x1_out2,
+            )
+        else:
+            from fastmri.triton_ops import (
+                nhwc_avg_pool2x2 as _avg_pool2x2,
+                nhwc_cat_pad as _cat_pad,
+                nhwc_conv1x1_out2 as _conv1x1_out2,
+            )
 
         stack = []
         output = image
@@ -169,7 +177,7 @@ class Unet(nn.Module):
             output = layer.forward_triton_nhwc(output)
             stack.append((output, layer.out_chans))
             if output.shape[-2] % 2 == 0 and output.shape[-1] % 2 == 0:
-                output = nhwc_avg_pool2x2(output)
+                output = _avg_pool2x2(output)
             else:
                 output = F.avg_pool2d(output, kernel_size=2, stride=2, padding=0)
 
@@ -189,7 +197,7 @@ class Unet(nn.Module):
 
             up_c_real = transpose_conv.out_chans
             co_pad = _pad8(up_c_real + skip_c_real)
-            output = nhwc_cat_pad(output, downsample_layer, up_c_real, skip_c_real, co_pad)
+            output = _cat_pad(output, downsample_layer, up_c_real, skip_c_real, co_pad)
 
             if idx < n_up - 1:
                 output = conv.forward_triton_nhwc(output)
@@ -197,7 +205,7 @@ class Unet(nn.Module):
                 output = conv[0].forward_triton_nhwc(output)
                 c1x1 = conv[1]
                 if self.out_chans == 2 and c1x1.kernel_size == (1, 1) and c1x1.bias is not None:
-                    output = nhwc_conv1x1_out2(output, c1x1.weight, c1x1.bias)
+                    output = _conv1x1_out2(output, c1x1.weight, c1x1.bias)
                 else:
                     output = c1x1(output[:, : conv[0].out_chans])
 
@@ -271,7 +279,10 @@ class ConvBlock(nn.Module):
 
 
     def forward_triton_nhwc(self, image: torch.Tensor) -> torch.Tensor:
-        from fastmri.triton_ops import nhwc_instance_norm_leaky_relu
+        if opt_config.opt_cuda_unet() and image.dtype == torch.bfloat16:
+            from fastmri.cuda_ops import cuda_nhwc_instance_norm_leaky_relu as _in_lrelu
+        else:
+            from fastmri.triton_ops import nhwc_instance_norm_leaky_relu as _in_lrelu
 
         ci_real = self.in_chans
         co_real = self.out_chans
@@ -279,11 +290,11 @@ class ConvBlock(nn.Module):
         co_pad = _pad8(co_real)
 
         x = _conv2d_nhwc_pad8(image, self.layers[0].weight, ci_real, co_real, ci_pad, co_pad)
-        x = nhwc_instance_norm_leaky_relu(x, co_real, self.layers[1].eps, self.layers[2].negative_slope)
+        x = _in_lrelu(x, co_real, self.layers[1].eps, self.layers[2].negative_slope)
         if self.drop_prob > 0.0:
             x = self.layers[3](x)
         x = _conv2d_nhwc_pad8(x, self.layers[4].weight, co_real, co_real, co_pad, co_pad)
-        x = nhwc_instance_norm_leaky_relu(x, co_real, self.layers[5].eps, self.layers[6].negative_slope)
+        x = _in_lrelu(x, co_real, self.layers[5].eps, self.layers[6].negative_slope)
         if self.drop_prob > 0.0:
             x = self.layers[7](x)
         return x
@@ -328,11 +339,14 @@ class TransposeConvBlock(nn.Module):
         return self.layers(image)
 
     def forward_triton_nhwc(self, image: torch.Tensor) -> torch.Tensor:
-        from fastmri.triton_ops import nhwc_instance_norm_leaky_relu
+        if opt_config.opt_cuda_unet() and image.dtype == torch.bfloat16:
+            from fastmri.cuda_ops import cuda_nhwc_instance_norm_leaky_relu as _in_lrelu
+        else:
+            from fastmri.triton_ops import nhwc_instance_norm_leaky_relu as _in_lrelu
 
         ci_real = self.in_chans
         co_real = self.out_chans
         ci_pad = _pad8(ci_real)
         co_pad = _pad8(co_real)
         x = _conv_transpose2d_nhwc_pad8(image, self.layers[0].weight, ci_real, co_real, ci_pad, co_pad)
-        return nhwc_instance_norm_leaky_relu(x, co_real, self.layers[1].eps, self.layers[2].negative_slope)
+        return _in_lrelu(x, co_real, self.layers[1].eps, self.layers[2].negative_slope)

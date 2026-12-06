@@ -42,9 +42,14 @@ def opt_cudagraph() -> bool:
     return _env_flag("FASTMRI_OPT_CUDAGRAPH")
 
 
-def opt_triton_kspace() -> bool:
-    """Round 4: Custom Triton fused k-space / sensitivity / norm ops."""
-    return _env_flag("FASTMRI_OPT_TRITON_KSPACE")
+def opt_cuda_unet() -> bool:
+    """Round 4A: 128-bit vectorized CUDA C++ NHWC U-Net kernels."""
+    return _env_flag("FASTMRI_OPT_CUDA_UNET")
+
+
+def opt_cuda_kspace() -> bool:
+    """Round 4B: Fused CUDA C++ k-space, sensitivity, NormUnet & DC kernels."""
+    return _env_flag("FASTMRI_OPT_CUDA_KSPACE")
 
 
 def opt_triton_ssim() -> bool:
