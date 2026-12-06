@@ -52,6 +52,21 @@ def opt_cuda_kspace() -> bool:
     return _env_flag("FASTMRI_OPT_CUDA_KSPACE")
 
 
+def opt_pad32() -> bool:
+    """Round 5A: Pad chans=18 to 32 (instead of 24) for faster cuDNN Tensor Core tiles."""
+    return _env_flag("FASTMRI_OPT_PAD32")
+
+
+def opt_cuda_ssim() -> bool:
+    """Round 5A: Fused separable 7x7 box-filter CUDA SSIMLoss."""
+    return _env_flag("FASTMRI_OPT_CUDA_SSIM")
+
+
+def opt_unnorm_fft() -> bool:
+    """Round 5A: Unnormalized cuFFT + fused 1/sqrt(HW) scaling in CUDA kernels."""
+    return _env_flag("FASTMRI_OPT_UNNORM_FFT")
+
+
 def opt_triton_ssim() -> bool:
     """Round 4: Custom Triton fused SSIMLoss."""
     return _env_flag("FASTMRI_OPT_TRITON_SSIM")

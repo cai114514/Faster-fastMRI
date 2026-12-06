@@ -13,6 +13,8 @@ from fastmri import opt_config
 
 
 def _pad8(c: int) -> int:
+    if c == 18 and opt_config.opt_pad32():
+        return 32
     return ((c + 7) // 8) * 8
 
 

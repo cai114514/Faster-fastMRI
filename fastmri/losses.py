@@ -9,6 +9,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from fastmri import opt_config
+
 
 class SSIMLoss(nn.Module):
     """
@@ -37,6 +39,20 @@ class SSIMLoss(nn.Module):
         reduced: bool = True,
     ):
         assert isinstance(self.w, torch.Tensor)
+
+        if (
+            opt_config.opt_cuda_ssim()
+            and reduced
+            and self.win_size == 7
+            and X.is_cuda
+            and X.dtype == torch.float32
+            and Y.dtype == torch.float32
+            and X.ndim == 4
+            and X.shape[1] == 1
+            and (not Y.requires_grad)
+        ):
+            from fastmri.cuda_ops import cuda_ssim7_loss
+            return cuda_ssim7_loss(X, Y, data_range, self.k1, self.k2, self.cov_norm)
 
         data_range = data_range[:, None, None, None]
         C1 = (self.k1 * data_range) ** 2

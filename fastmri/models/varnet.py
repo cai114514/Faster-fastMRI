@@ -444,25 +444,30 @@ class VarNet(nn.Module):
                 cuda_unnorm_sens_expand,
             )
 
+            unnorm = opt_config.opt_unnorm_fft()
+            ifft_norm = "forward" if unnorm else "ortho"
+            fft_norm = "backward" if unnorm else "ortho"
+            fft_scale = (1.0 / math.sqrt(h * w)) if unnorm else 1.0
+
             sens_kspace_t = ref_kspace_t * center_mask_u if center_mask_u is not None else ref_kspace_t
-            images_c = torch.fft.ifftn(sens_kspace_t, dim=(-2, -1), norm="ortho").reshape(b * c, h, w)
-            x_in_s, mean_s, std_s = cuda_complex_norm_pad8_nograd(images_c)
+            images_c = torch.fft.ifftn(sens_kspace_t, dim=(-2, -1), norm=ifft_norm).reshape(b * c, h, w)
+            x_in_s, mean_s, std_s = cuda_complex_norm_pad8_nograd(images_c, fft_scale)
             x_out_s = self.sens_net.norm_unet.unet.forward_triton_nhwc(x_in_s)
             sens_maps_c = cuda_sens_unnorm_rss_div(x_out_s, mean_s, std_s, b, c)
 
             kspace_pred_t = ref_kspace_t
             for cascade in self.cascades:
-                img_c = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm="ortho")
-                x_in, mean_c, std_c = cuda_sens_reduce_norm_pad8(img_c, sens_maps_c)
+                img_c = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm=ifft_norm)
+                x_in, mean_c, std_c = cuda_sens_reduce_norm_pad8(img_c, sens_maps_c, fft_scale)
                 x_out = cascade.model.unet.forward_triton_nhwc(x_in)
-                exp_c = cuda_unnorm_sens_expand(x_out, mean_c, std_c, sens_maps_c)
-                model_term = torch.fft.fftn(exp_c, dim=(-2, -1), norm="ortho")
+                exp_c = cuda_unnorm_sens_expand(x_out, mean_c, std_c, sens_maps_c, fft_scale)
+                model_term = torch.fft.fftn(exp_c, dim=(-2, -1), norm=fft_norm)
                 kspace_pred_t = cuda_dc_update(
                     kspace_pred_t, ref_kspace_t, model_term, mask_u, cascade.dc_weight
                 )
 
-            final_img = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm="ortho")
-            return cuda_final_rss(final_img)
+            final_img = torch.fft.ifftn(kspace_pred_t, dim=(-2, -1), norm=ifft_norm)
+            return cuda_final_rss(final_img, fft_scale)
 
         # Sensitivity estimation in T-space
         sens_kspace_t = ref_kspace_t * center_mask_u if center_mask_u is not None else ref_kspace_t
