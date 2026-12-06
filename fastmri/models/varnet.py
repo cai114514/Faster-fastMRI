@@ -67,6 +67,8 @@ class NormUnet(nn.Module):
             num_pool_layers=num_pools,
             drop_prob=drop_prob,
         )
+        if opt_config.opt_nhwc():
+            self.unet.to(memory_format=torch.channels_last)
 
     def complex_to_chan_dim(self, x: torch.Tensor) -> torch.Tensor:
         b, c, h, w, two = x.shape
@@ -142,8 +144,13 @@ class NormUnet(nn.Module):
 
     def forward_complex(self, x_c: torch.Tensor) -> torch.Tensor:
         """Fast path taking complex64 (N, H, W) and returning complex64 (N, H, W)."""
-        # view_as_real: (N, H, W, 2) -> permute to (N, 2, H, W)
-        x = torch.view_as_real(x_c).permute(0, 3, 1, 2).contiguous()
+        # view_as_real: (N, H, W, 2) -> permute to (N, 2, H, W) which is already channels_last!
+        use_nhwc = opt_config.opt_nhwc()
+        if use_nhwc:
+            x = torch.view_as_real(x_c).permute(0, 3, 1, 2)
+        else:
+            x = torch.view_as_real(x_c).permute(0, 3, 1, 2).contiguous()
+
         std, mean = torch.std_mean(x, dim=(2, 3), correction=1, keepdim=True)
         x = (x - mean) / std
 
@@ -156,7 +163,12 @@ class NormUnet(nn.Module):
             h_pad = [math.floor((h_mult - h) / 2), math.ceil((h_mult - h) / 2)]
             x = F.pad(x, w_pad + h_pad)
 
-        x = self.unet(x)
+        if opt_config.opt_bf16() and x.is_cuda:
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                x = self.unet(x)
+            x = x.float()
+        else:
+            x = self.unet(x)
 
         if need_pad:
             x = x[..., h_pad[0] : h_mult - h_pad[1], w_pad[0] : w_mult - w_pad[1]]
